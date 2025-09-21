@@ -7,16 +7,39 @@ interface User {
   username: string;
   email: string;
   image?: string;
+  role: 'tourist' | 'guide' | 'admin';
+  profile?: {
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    dateOfBirth?: Date;
+    location?: string;
+    bio?: string;
+    experience?: number;
+    languages?: string[];
+    specializations?: string[];
+    rating?: number;
+    totalReviews?: number;
+    interests?: string[];
+    travelHistory?: Array<{
+      place: string;
+      date: Date;
+      rating: number;
+    }>;
+  };
+  isVerified?: boolean;
+  status?: 'active' | 'inactive' | 'suspended';
 }
 
 interface AuthContextType {
-  user: User | null;
+  currentUser: User | null;
   loading: boolean;
-  signin: (email: string, password: string) => Promise<void>;
-  signup: (username: string, email: string, password: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
-  signout: () => Promise<void>;
+  signin: (email: string, password: string) => Promise<{ role: 'tourist' | 'guide' | 'admin' }>;
+  signup: (username: string, email: string, password: string, role?: string) => Promise<{ role: 'tourist' | 'guide' | 'admin' }>;
+  signInWithGoogle: (role?: string) => Promise<{ role: 'tourist' | 'guide' | 'admin' }>;
+  logout: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
+  getDashboardRoute: () => string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,7 +49,7 @@ axios.defaults.baseURL = 'http://localhost:3000';
 axios.defaults.withCredentials = true;
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Check if user is already logged in on app load
@@ -39,31 +62,36 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const firebaseUser = await firebaseAuthService.checkRedirectResult();
       if (firebaseUser) {
-        // Handle redirect result
-        await handleFirebaseUser(firebaseUser);
+        // Handle redirect result with default tourist role
+        await handleFirebaseUser(firebaseUser, 'tourist');
       }
     } catch (error) {
       console.error('Error checking redirect result:', error);
     }
   };
 
-  const handleFirebaseUser = async (firebaseUser: FirebaseUser) => {
+  const handleFirebaseUser = async (firebaseUser: FirebaseUser, role: string = 'tourist') => {
     // Send Firebase user data to your backend
     const response = await axios.post('/api/auth/google', {
       name: firebaseUser.displayName,
       email: firebaseUser.email,
       photo: firebaseUser.photoURL,
-      uid: firebaseUser.uid
+      uid: firebaseUser.uid,
+      role: role
     });
 
     if (response.data.success) {
-      const userData = {
+      const userData: User = {
         _id: response.data._id,
         username: response.data.username,
         email: response.data.email,
         image: response.data.image,
+        role: response.data.role,
+        profile: response.data.profile,
+        isVerified: response.data.isVerified,
+        status: response.data.status,
       };
-      setUser(userData);
+      setCurrentUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
     }
   };
@@ -73,7 +101,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Try to get user data from localStorage first
       const savedUser = localStorage.getItem('user');
       if (savedUser) {
-        setUser(JSON.parse(savedUser));
+        setCurrentUser(JSON.parse(savedUser));
       }
     } catch (error) {
       console.error('Error checking auth status:', error);
@@ -90,14 +118,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
 
       if (response.data.success) {
-        const userData = {
+        const userData: User = {
           _id: response.data._id,
           username: response.data.username,
           email: response.data.email,
           image: response.data.image,
+          role: response.data.role,
+          profile: response.data.profile,
+          isVerified: response.data.isVerified,
+          status: response.data.status,
         };
-        setUser(userData);
+        setCurrentUser(userData);
         localStorage.setItem('user', JSON.stringify(userData));
+        return { role: userData.role };
       }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Login failed';
@@ -105,17 +138,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signup = async (username: string, email: string, password: string) => {
+  const signup = async (username: string, email: string, password: string, role: string = 'tourist') => {
     try {
       const response = await axios.post('/api/auth/signup', {
         username,
         email,
         password,
+        role,
       });
 
-      if (response.status === 201) {
-        // After successful signup, automatically sign in
-        await signin(email, password);
+      if (response.data.success) {
+        const userData: User = {
+          _id: response.data._id,
+          username: response.data.username,
+          email: response.data.email,
+          image: response.data.image,
+          role: response.data.role,
+          profile: response.data.profile,
+          isVerified: response.data.isVerified,
+          status: response.data.status,
+        };
+        setCurrentUser(userData);
+        localStorage.setItem('user', JSON.stringify(userData));
+        return { role: userData.role };
       }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Signup failed';
@@ -123,13 +168,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (role: string = 'tourist') => {
     try {
       // Sign in with Firebase Google
       const firebaseUser: FirebaseUser = await firebaseAuthService.signInWithGoogle();
       
-      // Handle the Firebase user
-      await handleFirebaseUser(firebaseUser);
+      // Handle the Firebase user with the selected role
+      await handleFirebaseUser(firebaseUser, role);
+      
+      // Return the role for navigation
+      return { role: currentUser?.role || role as 'tourist' | 'guide' | 'admin' };
     } catch (error: any) {
       // Sign out from Firebase on error
       await firebaseAuthService.signOut();
@@ -138,34 +186,46 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signout = async () => {
+  const logout = async () => {
     try {
       await axios.get('/api/auth/signout');
       await firebaseAuthService.signOut(); // Sign out from Firebase too
     } catch (error) {
       console.error('Error during signout:', error);
     } finally {
-      setUser(null);
+      setCurrentUser(null);
       localStorage.removeItem('user');
     }
   };
 
   const updateUser = (userData: Partial<User>) => {
-    if (user) {
-      const updatedUser = { ...user, ...userData };
-      setUser(updatedUser);
+    if (currentUser) {
+      const updatedUser = { ...currentUser, ...userData };
+      setCurrentUser(updatedUser);
       localStorage.setItem('user', JSON.stringify(updatedUser));
     }
   };
 
+  const getDashboardRoute = (): string => {
+    switch (currentUser?.role) {
+      case 'guide':
+        return '/guide-dashboard';
+      case 'admin':
+        return '/admin-dashboard';
+      default:
+        return '/tourist-dashboard';
+    }
+  };
+
   const value = {
-    user,
+    currentUser,
     loading,
     signin,
     signup,
     signInWithGoogle,
-    signout,
+    logout,
     updateUser,
+    getDashboardRoute,
   };
 
   return (

@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import RoleSelector from '@/components/RoleSelector';
 
 const signupSchema = z.object({
   username: z.string()
@@ -21,6 +22,9 @@ const signupSchema = z.object({
     .min(6, 'Password must be at least 6 characters')
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'Password must contain at least one uppercase letter, one lowercase letter, and one number'),
   confirmPassword: z.string(),
+  role: z.enum(['tourist', 'guide', 'admin'], {
+    required_error: 'Please select a role',
+  }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -44,18 +48,33 @@ const Signup = () => {
       email: '',
       password: '',
       confirmPassword: '',
+      role: 'tourist',
     },
   });
 
   const onSubmit = async (data: SignupFormData) => {
     setIsLoading(true);
     try {
-      await signup(data.username, data.email, data.password);
+      const { role } = await signup(data.username, data.email, data.password, data.role);
       toast({
         title: 'Success!',
         description: 'Your account has been created and you are now logged in.',
       });
-      navigate('/');
+      
+      // Navigate to role-based dashboard
+      switch (role) {
+        case 'tourist':
+          navigate('/tourist-dashboard');
+          break;
+        case 'guide':
+          navigate('/guide-dashboard');
+          break;
+        case 'admin':
+          navigate('/admin-dashboard');
+          break;
+        default:
+          navigate('/');
+      }
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -70,12 +89,27 @@ const Signup = () => {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      await signInWithGoogle();
+      const selectedRole = form.getValues('role') || 'tourist';
+      const { role } = await signInWithGoogle(selectedRole);
       toast({
         title: 'Success!',
         description: 'Your account has been created with Google and you are now logged in.',
       });
-      navigate('/');
+      
+      // Navigate to role-based dashboard
+      switch (role) {
+        case 'tourist':
+          navigate('/tourist-dashboard');
+          break;
+        case 'guide':
+          navigate('/guide-dashboard');
+          break;
+        case 'admin':
+          navigate('/admin-dashboard');
+          break;
+        default:
+          navigate('/');
+      }
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -89,7 +123,7 @@ const Signup = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-secondary/5 to-tertiary/5 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-2xl">
         <div className="mb-6">
           <Link
             to="/"
@@ -110,6 +144,24 @@ const Signup = () => {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                {/* Role Selection */}
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <RoleSelector
+                          selectedRole={field.value}
+                          onRoleChange={field.onChange}
+                          className="mb-6"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <FormField
                   control={form.control}
                   name="username"

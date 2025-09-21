@@ -1,24 +1,17 @@
 import { Button } from "@/components/ui/button";
-import { MapPin, Search, Users, Star, Menu, X, LogIn, UserPlus, User, LogOut } from "lucide-react";
+import { MapPin, Search, Users, Star, Menu, X, LogIn, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import UserProfileDropdown from "./UserProfileDropdown";
 import heroImage from "@/assets/jharkhand-hero.jpg";
 
 const Hero = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, signout } = useAuth();
+  const { currentUser } = useAuth();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
-  };
-
-  const handleSignout = async () => {
-    try {
-      await signout();
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
   };
 
   const scrollToSection = (sectionId: string) => {
@@ -82,22 +75,8 @@ const Hero = () => {
 
             {/* Desktop Auth Buttons */}
             <div className="hidden md:flex items-center space-x-3">
-              {user ? (
-                <div className="flex items-center space-x-3">
-                  <div className="flex items-center space-x-2 text-white">
-                    <User className="w-4 h-4" />
-                    <span className="text-sm">Welcome, {user.username}</span>
-                  </div>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="bg-white/10 border-white/30 text-white hover:bg-white/20"
-                    onClick={handleSignout}
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Logout
-                  </Button>
-                </div>
+              {currentUser ? (
+                <UserProfileDropdown />
               ) : (
                 <>
                   <Button 
@@ -165,21 +144,9 @@ const Hero = () => {
                   About
                 </button>
                 <div className="border-t border-gray-300 pt-3 mt-3">
-                  {user ? (
+                  {currentUser ? (
                     <div className="space-y-2">
-                      <div className="flex items-center space-x-2 text-gray-700 px-3 py-2">
-                        <User className="w-4 h-4" />
-                        <span className="text-sm">Welcome, {user.username}</span>
-                      </div>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="w-full"
-                        onClick={handleSignout}
-                      >
-                        <LogOut className="w-4 h-4 mr-2" />
-                        Logout
-                      </Button>
+                      <UserProfileDropdown />
                     </div>
                   ) : (
                     <div className="flex flex-col space-y-2">

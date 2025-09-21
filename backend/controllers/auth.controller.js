@@ -4,18 +4,41 @@ import { errorHandler } from '../utils/error.js';
 import jwt from 'jsonwebtoken';
 
 export const signup = async (req, res, next) => {
-    const { username, email, password } = req.body;
-    const hashedPassword = bcrypt.hashSync(password, 10); // hash the password so that if it is compromised, it is not in plain text
+    const { username, email, password, role = 'tourist' } = req.body;
+    
+    // Validate role
+    if (!['tourist', 'guide', 'admin'].includes(role)) {
+        return next(errorHandler(400, 'Invalid user role'));
+    }
+    
+    const hashedPassword = bcrypt.hashSync(password, 10);
 
     const newUser = new User({
         username,
         email,
-        password: hashedPassword 
+        password: hashedPassword,
+        role: role.toLowerCase()
     });
+    
     try {
         await newUser.save();
-        res.status(201).json({
-            message: "User created successfully"
+        
+        // Check if JWT_SECRET exists
+        const jwtSecret = process.env.JWT_SECRET || 'fallback_jwt_secret_for_development';
+        if (!process.env.JWT_SECRET) {
+            console.error('JWT_SECRET is not defined, using fallback');
+        }
+        
+        const token = jwt.sign({ 
+            id: newUser._id, 
+            role: newUser.role 
+        }, jwtSecret);
+        
+        const { password: pass, ...rest } = newUser._doc;
+        res.cookie("access_token", token, { httpOnly: true }).status(201).json({
+            success: true,
+            message: "User created successfully",
+            ...rest
         });
     }
     catch (error) {
@@ -26,11 +49,14 @@ export const signup = async (req, res, next) => {
 export const signin = async (req, res, next) => {
     const { email, password } = req.body;
     try {
-        const validUser = await User.findOne({
-            email
-        })
+        const validUser = await User.findOne({ email });
         if(!validUser) {
             return next(errorHandler(404, "User not found!"));
+        }
+
+        // Check if user account is active
+        if (validUser.status !== 'active') {
+            return next(errorHandler(403, 'Account is suspended or inactive'));
         }
 
         const validPassword = bcrypt.compareSync(password, validUser.password);
@@ -44,7 +70,11 @@ export const signin = async (req, res, next) => {
             console.error('JWT_SECRET is not defined, using fallback');
         }
         
-        const token = jwt.sign({ id: validUser._id }, jwtSecret);
+        const token = jwt.sign({ 
+            id: validUser._id, 
+            role: validUser.role 
+        }, jwtSecret);
+        
         const { password: pass, ...rest } = validUser._doc;
         res.cookie("access_token", token, { httpOnly: true }).status(200).json({
             success: true,
@@ -58,11 +88,16 @@ export const signin = async (req, res, next) => {
 export const googleAuth = async (req, res, next) => {
     try {
         console.log('Google auth request received:', req.body);
-        const { email, name, photo, uid } = req.body;
+        const { email, name, photo, uid, role = 'tourist' } = req.body;
         
         if (!email) {
             console.log('Error: Email is required');
             return next(errorHandler(400, "Email is required"));
+        }
+
+        // Validate role
+        if (!['tourist', 'guide', 'admin'].includes(role)) {
+            return next(errorHandler(400, 'Invalid user role'));
         }
 
         console.log('Looking for existing user with email:', email);
@@ -82,7 +117,11 @@ export const googleAuth = async (req, res, next) => {
             console.log('JWT_SECRET exists:', !!process.env.JWT_SECRET);
             console.log('Using JWT secret length:', jwtSecret.length);
             
-            const token = jwt.sign({ id: existingUser._id }, jwtSecret);
+            const token = jwt.sign({ 
+                id: existingUser._id, 
+                role: existingUser.role 
+            }, jwtSecret);
+            
             if (!token) {
                 console.error('Failed to generate JWT token');
                 return next(errorHandler(500, "Failed to generate authentication token"));
@@ -113,7 +152,12 @@ export const googleAuth = async (req, res, next) => {
                 username: username,
                 email: email,
                 password: hashedPassword,
-                image: photo || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+                image: photo || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
+                role: role.toLowerCase(),
+                profile: {
+                    firstName: name ? name.split(' ')[0] : '',
+                    lastName: name ? name.split(' ').slice(1).join(' ') : ''
+                }
             });
 
             console.log('Saving new user...');
@@ -124,7 +168,11 @@ export const googleAuth = async (req, res, next) => {
             console.log('JWT_SECRET exists for new user:', !!process.env.JWT_SECRET);
             console.log('Using JWT secret length for new user:', jwtSecret.length);
             
-            const token = jwt.sign({ id: newUser._id }, jwtSecret);
+            const token = jwt.sign({ 
+                id: newUser._id, 
+                role: newUser.role 
+            }, jwtSecret);
+            
             if (!token) {
                 console.error('Failed to generate JWT token for new user');
                 return next(errorHandler(500, "Failed to generate authentication token"));

@@ -14,6 +14,10 @@ import CulturalTourism from "./pages/CulturalTourism";
 import AdventureTourism from "./pages/AdventureTourism";
 import HeritageTourism from "./pages/HeritageTourism";
 import HiddenGems from "./pages/HiddenGems";
+import TouristDashboard from "./pages/TouristDashboard";
+import GuideDashboard from "./pages/GuideDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import ProfileEdit from "./pages/ProfileEdit";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +32,10 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/tourist-dashboard" element={<TouristDashboard />} />
+            <Route path="/guide-dashboard" element={<GuideDashboard />} />
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/profile/edit" element={<ProfileEdit />} />
             <Route path="/tourism/nature" element={<NatureTourism />} />
             <Route path="/tourism/religious" element={<ReligiousTourism />} />
             <Route path="/tourism/cultural" element={<CulturalTourism />} />

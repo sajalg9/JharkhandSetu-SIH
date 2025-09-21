@@ -37,12 +37,26 @@ const Login = () => {
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      await signin(data.email, data.password);
+      const { role } = await signin(data.email, data.password);
       toast({
         title: 'Success!',
         description: 'You have been logged in successfully.',
       });
-      navigate('/');
+      
+      // Navigate to role-based dashboard
+      switch (role) {
+        case 'tourist':
+          navigate('/tourist-dashboard');
+          break;
+        case 'guide':
+          navigate('/guide-dashboard');
+          break;
+        case 'admin':
+          navigate('/admin-dashboard');
+          break;
+        default:
+          navigate('/');
+      }
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -57,12 +71,26 @@ const Login = () => {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      await signInWithGoogle();
+      const { role } = await signInWithGoogle();
       toast({
         title: 'Success!',
         description: 'You have been logged in with Google successfully.',
       });
-      navigate('/');
+      
+      // Navigate to role-based dashboard
+      switch (role) {
+        case 'tourist':
+          navigate('/tourist-dashboard');
+          break;
+        case 'guide':
+          navigate('/guide-dashboard');
+          break;
+        case 'admin':
+          navigate('/admin-dashboard');
+          break;
+        default:
+          navigate('/');
+      }
     } catch (error: any) {
       toast({
         title: 'Error',
