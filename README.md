@@ -7,10 +7,13 @@ A comprehensive tourism platform for exploring the beautiful state of Jharkhand,
 ## 🌟 Features
 
 ### Authentication System
+- **Role-Based Authentication**: Three user types - Tourist, Guide, and Admin
 - **Email/Password Authentication**: Secure user registration and login
 - **Google OAuth Integration**: One-click sign-in with Google using Firebase
-- **JWT-based Sessions**: Secure session management
-- **Protected Routes**: Private areas accessible only to authenticated users
+- **JWT-based Sessions**: Secure session management with role validation
+- **Admin Authorization**: Secure admin access with authorization codes
+- **Protected Routes**: Role-based access control for different user types
+- **User Profile Management**: LeetCode-style profile dropdown with role-specific features
 
 ### Tourism Categories
 - **Nature Tourism**: Explore waterfalls, forests, and natural landscapes
@@ -21,11 +24,13 @@ A comprehensive tourism platform for exploring the beautiful state of Jharkhand,
 - **Hidden Gems**: Lesser-known beautiful locations
 
 ### User Experience
+- **Role-Based Dashboards**: Customized experiences for Tourists, Guides, and Admins
 - **Responsive Design**: Optimized for desktop, tablet, and mobile devices
 - **Modern UI/UX**: Clean interface built with Tailwind CSS and shadcn/ui
 - **Interactive Components**: Engaging user interface elements
 - **Local Marketplace**: Platform for local artisans and businesses
 - **Cultural Experiences**: Immersive content about Jharkhand's heritage
+- **Admin Panel**: Administrative controls for platform management
 
 ## 🛠️ Technology Stack
 
@@ -77,7 +82,12 @@ cd backend
 npm install
 ```
 
-3. Create a `.env` file in the backend directory:
+3. Create a `.env` file in the backend directory using the example:
+```bash
+cp .env.example .env
+```
+
+Then edit the `.env` file with your actual values:
 ```env
 MONGO=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
@@ -100,23 +110,20 @@ cd frontend
 npm install
 ```
 
-3. Create Firebase configuration file at `src/config/firebase.ts`:
-```typescript
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+3. Create a `.env` file in the frontend directory using the example:
+```bash
+cp .env.example .env
+```
 
-const firebaseConfig = {
-  apiKey: "your-api-key",
-  authDomain: "your-auth-domain",
-  projectId: "your-project-id",
-  storageBucket: "your-storage-bucket",
-  messagingSenderId: "your-messaging-sender-id",
-  appId: "your-app-id"
-};
-
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export default app;
+Then edit the `.env` file with your actual Firebase configuration values:
+```env
+VITE_FIREBASE_API_KEY=your_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project_id.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
 ```
 
 4. Start the frontend development server:
@@ -130,9 +137,11 @@ npm run dev
 
 2. **Explore Tourism Categories**: Browse different types of tourism offerings in Jharkhand
 
-3. **User Authentication**: 
+3. **User Authentication & Roles**: 
    - Sign up with email/password or Google OAuth
-   - Access personalized features and protected content
+   - Choose your role: Tourist, Guide, or Admin (admin requires authorization code)
+   - Access role-based dashboard and features
+   - Manage profile through LeetCode-style dropdown
 
 4. **Discover Destinations**: 
    - View detailed information about tourist spots
@@ -177,19 +186,35 @@ JWT_SECRET=your-secure-jwt-secret
 PORT=3000
 ```
 
-### Frontend
-Configure Firebase in `src/config/firebase.ts` with your Firebase project credentials.
+### Frontend (.env)
+```env
+VITE_FIREBASE_API_KEY=your_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project_id.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
+```
+
+### Firebase Configuration
+The Firebase configuration is automatically loaded from environment variables. No need to modify `firebase.ts` directly.
 
 ## 🌐 API Endpoints
 
 ### Authentication
-- `POST /api/auth/signup` - User registration
-- `POST /api/auth/signin` - User login
+- `POST /api/auth/signup` - User registration with role selection
+- `POST /api/auth/signin` - User login with role validation
 - `POST /api/auth/google` - Google OAuth authentication
 
 ### User Management
 - `GET /api/user/profile` - Get user profile (protected)
 - `PUT /api/user/profile` - Update user profile (protected)
+
+### Role-Based Features
+- Tourist Dashboard: Personalized travel recommendations
+- Guide Dashboard: Booking management and profile showcase
+- Admin Dashboard: Platform management and analytics
 
 ## 🤝 Contributing
 
