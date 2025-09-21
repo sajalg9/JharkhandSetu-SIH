@@ -18,7 +18,7 @@ const HeritageTourism = () => {
       id: 1,
       name: "Malooti Temples",
       location: "Dumka",
-      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Temples_of_Maluti.JPG/250px-Temples_of_Maluti.JPG",
+      image: "https://i0.wp.com/thefloatingpebbles.com/wp-content/uploads/2025/02/1693577194157.jpg",
       description: "Ancient terracotta temples showcasing unique Bengal-style architecture with intricate carvings",
       highlights: ["Terracotta Art", "Bengal Architecture", "Ancient Craftsmanship", "Historical Significance"],
       bestTime: "November - February",
