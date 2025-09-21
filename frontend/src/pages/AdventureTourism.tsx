@@ -18,7 +18,7 @@ const AdventureTourism = () => {
       id: 1,
       name: "Trikut Hills (Trikut Pahar)",
       location: "Deoghar",
-      image: "https://desh.tourism.gov.in/assets/uploads/trikut-pahar.jpg",
+      image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/36/91/bd/deoghar-ropeway-at-trikut.jpg",
       description: "Three-peaked hill from the Ramayana offering excellent trekking and ropeway adventure",
       highlights: ["Ropeway Ride", "Hill Trekking", "Panoramic Views", "Religious Significance"],
       bestTime: "October - March",
