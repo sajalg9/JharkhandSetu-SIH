@@ -25,9 +25,18 @@ const signupSchema = z.object({
   role: z.enum(['tourist', 'guide', 'admin'], {
     required_error: 'Please select a role',
   }),
+  adminCode: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
+}).refine((data) => {
+  if (data.role === 'admin' && !data.adminCode) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Admin authorization code is required for admin accounts",
+  path: ["adminCode"],
 });
 
 type SignupFormData = z.infer<typeof signupSchema>;
@@ -49,12 +58,22 @@ const Signup = () => {
       password: '',
       confirmPassword: '',
       role: 'tourist',
+      adminCode: '',
     },
   });
 
   const onSubmit = async (data: SignupFormData) => {
     setIsLoading(true);
     try {
+      // Validate admin code if admin role is selected
+      if (data.role === 'admin') {
+        const validAdminCodes = ['ADMIN_JHARKHAND_2024', 'SUPER_ADMIN_ACCESS', 'JHARKHAND_SETU_ADMIN'];
+        
+        if (!data.adminCode || !validAdminCodes.includes(data.adminCode)) {
+          throw new Error('Invalid admin authorization code. Please contact system administrator.');
+        }
+      }
+
       const { role } = await signup(data.username, data.email, data.password, data.role);
       toast({
         title: 'Success!',
@@ -90,6 +109,17 @@ const Signup = () => {
     setIsGoogleLoading(true);
     try {
       const selectedRole = form.getValues('role') || 'tourist';
+      const selectedAdminCode = form.getValues('adminCode');
+      
+      // Validate admin code for Google sign-in if admin role is selected
+      if (selectedRole === 'admin') {
+        const validAdminCodes = ['ADMIN_JHARKHAND_2024', 'SUPER_ADMIN_ACCESS', 'JHARKHAND_SETU_ADMIN'];
+        
+        if (!selectedAdminCode || !validAdminCodes.includes(selectedAdminCode)) {
+          throw new Error('Invalid admin authorization code. Please enter a valid code before using Google Sign-In.');
+        }
+      }
+      
       const { role } = await signInWithGoogle(selectedRole);
       toast({
         title: 'Success!',
@@ -268,6 +298,34 @@ const Signup = () => {
                     </FormItem>
                   )}
                 />
+
+                {/* Admin Code Field - Only show when admin role is selected */}
+                {form.watch('role') === 'admin' && (
+                  <FormField
+                    control={form.control}
+                    name="adminCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <span>Admin Authorization Code</span>
+                          <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded">Required</span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter admin authorization code"
+                            {...field}
+                            disabled={isLoading}
+                            className="font-mono"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                        <p className="text-xs text-gray-600">
+                          Contact your system administrator for the authorization code.
+                        </p>
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <Button
                   type="submit"

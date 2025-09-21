@@ -5,6 +5,7 @@ interface RoleSelectorProps {
   selectedRole: string;
   onRoleChange: (role: string) => void;
   className?: string;
+  showAdminRole?: boolean; // Add prop to control admin role visibility
 }
 
 const roles = [
@@ -31,7 +32,7 @@ const roles = [
   {
     id: 'admin',
     label: 'Administrator',
-    description: 'Manage platform content and users',
+    description: 'Manage platform content and users (Authorization required)',
     icon: Shield,
     color: 'bg-purple-500 hover:bg-purple-600',
     bgColor: 'bg-purple-50 border-purple-200',
@@ -40,7 +41,10 @@ const roles = [
   }
 ];
 
-export default function RoleSelector({ selectedRole, onRoleChange, className = '' }: RoleSelectorProps) {
+export default function RoleSelector({ selectedRole, onRoleChange, className = '', showAdminRole = true }: RoleSelectorProps) {
+  // Filter roles based on showAdminRole prop
+  const availableRoles = showAdminRole ? roles : roles.filter(role => role.id !== 'admin');
+  
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="text-center">
@@ -49,7 +53,7 @@ export default function RoleSelector({ selectedRole, onRoleChange, className = '
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {roles.map((role) => {
+        {availableRoles.map((role) => {
           const IconComponent = role.icon;
           const isSelected = selectedRole === role.id;
           

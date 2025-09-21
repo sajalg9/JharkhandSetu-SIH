@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import AdminSignup from "./pages/AdminSignup";
 import NatureTourism from "./pages/NatureTourism";
 import ReligiousTourism from "./pages/ReligiousTourism";
 import CulturalTourism from "./pages/CulturalTourism";
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/admin/signup" element={<AdminSignup />} />
             <Route path="/tourist-dashboard" element={<TouristDashboard />} />
             <Route path="/guide-dashboard" element={<GuideDashboard />} />
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
