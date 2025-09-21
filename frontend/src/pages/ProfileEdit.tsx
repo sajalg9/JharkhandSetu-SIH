@@ -28,6 +28,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
+// Props interface for ProfileEdit
+interface ProfileEditProps {
+  username?: string;
+  email?: string;
+}
+
 const profileSchema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters').optional(),
   lastName: z.string().min(2, 'Last name must be at least 2 characters').optional(),
@@ -45,11 +51,16 @@ const profileSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
-const ProfileEdit = () => {
+// Update component to accept props
+const ProfileEdit: React.FC<ProfileEditProps> = ({ username, email }) => {
   const { currentUser, updateUser } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+
+  // Use props as fallback if currentUser data is not available
+  const displayUsername = currentUser?.username || username || 'N/A';
+  const displayEmail = currentUser?.email || email || 'N/A';
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -102,10 +113,10 @@ const ProfileEdit = () => {
         description: 'Your profile has been updated successfully.',
       });
 
-      // Navigate back to dashboard
+      // Navigate back to dashboard using the correct route format
       switch (currentUser?.role) {
         case 'tourist':
-          navigate('/tourist-dashboard');
+          navigate('/TouristDashboard/dashboard'); // Updated to match your routing
           break;
         case 'guide':
           navigate('/guide-dashboard');
@@ -130,7 +141,7 @@ const ProfileEdit = () => {
   const goBack = () => {
     switch (currentUser?.role) {
       case 'tourist':
-        navigate('/tourist-dashboard');
+        navigate('/TouristDashboard/dashboard'); // Updated to match your routing
         break;
       case 'guide':
         navigate('/guide-dashboard');
@@ -226,7 +237,7 @@ const ProfileEdit = () => {
               </CardContent>
             </Card>
 
-            {/* Account Info */}
+            {/* Account Info - Updated to use display variables */}
             <Card className="mt-6">
               <CardHeader>
                 <CardTitle>Account Information</CardTitle>
@@ -234,11 +245,17 @@ const ProfileEdit = () => {
               <CardContent className="space-y-4">
                 <div>
                   <Label className="text-sm font-medium text-gray-700">Username</Label>
-                  <p className="text-sm text-gray-900">{currentUser.username}</p>
+                  <p className="text-sm text-gray-900">{displayUsername}</p>
+                  {username && username !== currentUser?.username && (
+                    <p className="text-xs text-gray-500">Prop: {username}</p>
+                  )}
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-gray-700">Email</Label>
-                  <p className="text-sm text-gray-900">{currentUser.email}</p>
+                  <p className="text-sm text-gray-900">{displayEmail}</p>
+                  {email && email !== currentUser?.email && (
+                    <p className="text-xs text-gray-500">Prop: {email}</p>
+                  )}
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-gray-700">Member Since</Label>

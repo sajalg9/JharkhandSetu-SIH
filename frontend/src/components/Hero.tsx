@@ -30,9 +30,13 @@ const Hero = () => {
           <div className="flex justify-between items-center py-4">
             {/* Logo and Title */}
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-accent to-tertiary rounded-lg flex items-center justify-center">
-                <MapPin className="w-6 h-6 text-black" />
-              </div>
+              <div className=" rounded-lg flex items-center justify-center">
+  <img 
+    src="https://tourism.jharkhand.gov.in/app-assets/image/newlogo.png" 
+    alt="Jharkhand Tourism Logo"
+    className=" h-10 object-contain"
+  />
+</div>
               <div>
                 <h1 className="text-xl font-bold text-black">Jharkhand Setu</h1>
                 <p className="text-xs text-black/80">Connecting Hearts, Exploring Heritage</p>
