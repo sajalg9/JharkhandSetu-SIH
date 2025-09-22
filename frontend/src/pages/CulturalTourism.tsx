@@ -15,7 +15,7 @@ const CulturalTourism = () => {
       id: 1,
       name: "Luguburu Ghantabari",
       location: "Lugu Hill",
-      image: "https://jharkhand.sbs/images/places/luguburu_ghantabari.jpeg",
+      image: "https://cdn.s3waas.gov.in/s3a760880003e7ddedfef56acb3b09697f/uploads/2018/04/2018052568-1024x682.jpg",
       description: "Sacred tribal site at the foothills of Lugu Hill, known for its cultural and spiritual significance",
       highlights: ["Tribal Rituals", "Sacred Grove", "Cultural Heritage", "Hill Views"],
       bestTime: "October - March",
@@ -58,6 +58,38 @@ const CulturalTourism = () => {
       tribe: "Multiple Tribal Communities",
       significance: "Living Tribal Heritage",
       activities: ["Village Stays", "Craft Learning", "Cultural Immersion"]
+    }
+  ];
+
+  // Tribal communities information
+  const tribalCommunities = [
+    {
+      name: "Santhal",
+      population: "2.8 Million",
+      districts: ["Dumka", "Sahebganj", "Pakur"],
+      specialties: ["Traditional Music", "Santhal Dance", "Agriculture"],
+      festivals: ["Sohrai", "Karam", "Baha"]
+    },
+    {
+      name: "Munda",
+      population: "1.2 Million", 
+      districts: ["Khunti", "Ranchi", "West Singhbhum"],
+      specialties: ["Iron Working", "Traditional Medicine", "Forest Knowledge"],
+      festivals: ["Sarhul", "Karma", "Sohrai"]
+    },
+    {
+      name: "Oraon",
+      population: "1.8 Million",
+      districts: ["Lohardaga", "Gumla", "Simdega"],
+      specialties: ["Traditional Agriculture", "Folk Tales", "Herbal Medicine"],
+      festivals: ["Sarhul", "Karam", "Jitiya"]
+    },
+    {
+      name: "Ho",
+      population: "1.0 Million",
+      districts: ["East Singhbhum", "West Singhbhum"],
+      specialties: ["Metal Crafts", "Traditional Hunting", "Tribal Art"],
+      festivals: ["Maghe", "Kolom", "Batauli"]
     }
   ];
 
