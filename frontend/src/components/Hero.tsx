@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { MapPin, Search, Users, Star, Menu, X, LogIn, UserPlus } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import UserProfileDropdown from "./UserProfileDropdown";
 import heroImage from "@/assets/jharkhand-hero.jpg";
@@ -9,6 +9,8 @@ import heroImage from "@/assets/jharkhand-hero.jpg";
 const Hero = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { currentUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -22,6 +24,21 @@ const Hero = () => {
     setIsMenuOpen(false);
   };
 
+  const handleLogoClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    // If already on home page, just scroll to top
+    if (location.pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      // Navigate to home page and scroll to top
+      navigate('/');
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 100);
+    }
+  };
+
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden">
       {/* Navbar */}
@@ -29,7 +46,11 @@ const Hero = () => {
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex justify-between items-center py-4">
             {/* Logo and Title */}
-            <div className="flex items-center space-x-3">
+            <Link 
+              to="/" 
+              className="flex items-center space-x-3 hover:opacity-80 transition-opacity duration-200"
+              onClick={handleLogoClick}
+            >
               <div className=" rounded-lg flex items-center justify-center">
   <img 
     src="https://tourism.jharkhand.gov.in/app-assets/image/newlogo.png" 
@@ -41,7 +62,7 @@ const Hero = () => {
                 <h1 className="text-xl font-bold text-black">Jharkhand Setu</h1>
                 <p className="text-xs text-black/80">Connecting Hearts, Exploring Heritage</p>
               </div>
-            </div>
+            </Link>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">

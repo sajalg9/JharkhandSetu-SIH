@@ -51,6 +51,15 @@ const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Handle logo click to go to home and scroll to top
+  const handleLogoClick = () => {
+    navigate('/');
+    setSidebarOpen(false); // Close sidebar on mobile
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  };
+
   // Fallback to mock data if no user data is provided
   const userData = currentUser || {
     profile: {
@@ -120,7 +129,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       `}>
         
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-xl font-semibold text-gray-800">Tourist Portal</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Tourism App</h2>
           <Button
             variant="ghost"
             size="sm"
