@@ -120,7 +120,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       `}>
         
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-xl font-semibold text-gray-800">Tourism App</h2>
+          <h2 className="text-xl font-semibold text-gray-800">Tourist Portal</h2>
           <Button
             variant="ghost"
             size="sm"
