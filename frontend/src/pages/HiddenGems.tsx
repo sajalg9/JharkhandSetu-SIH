@@ -7,11 +7,11 @@ import { getDistrictsByTourismType, jharkhnadDistricts } from "@/data/districtsD
 const HiddenGems = () => {
   // Featured hidden gems with detailed information
   const hiddenGems = [
-    {
+   {
       id: 1,
       name: "Bhatatgarh Waterfall",
       location: "Latehar",
-      image: "https://jharkhand.sbs/images/bhatatgarh-waterfall.jpg",
+      image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/20/d8/92/f3/lodh-falls-are-the-highest.jpg",
       description: "A mystical cascade hidden deep in the forests, where crystal-clear water plunges through ancient rock formations",
       highlights: ["Pristine Natural Pool", "Ancient Rock Formations", "Tribal Legends", "Photography Paradise"],
       difficulty: "Moderate Trek",
@@ -24,7 +24,7 @@ const HiddenGems = () => {
       id: 2,
       name: "Rajrappa Temple Complex",
       location: "Ramgarh",
-      image: "https://jharkhand.sbs/images/rajrappa-temple.jpg",
+      image: "https://content.jdmagicbox.com/v2/comp/mumbai/m8/9999p6553.6553.180317034541.l7m8/catalogue/rajrappa-mandir-complex-ramgarh-jharkhand-97ub8g0wjp.jpg",
       description: "Sacred confluence where ancient spirituality meets natural beauty, surrounded by dense forests and flowing rivers",
       highlights: ["Sacred Confluence", "Ancient Architecture", "Spiritual Energy", "River Views"],
       difficulty: "Easy Access",
@@ -37,7 +37,7 @@ const HiddenGems = () => {
       id: 3,
       name: "Dimna Lake",
       location: "Jamshedpur",
-      image: "https://jharkhand.sbs/images/dimna-lake.jpg",
+      image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/e9/e6/7e/20190810-134734-01-largejpg.jpg",
       description: "A serene artificial lake surrounded by rolling hills, perfect for peaceful contemplation and water activities",
       highlights: ["Serene Waters", "Hill Views", "Boating", "Wildlife Spotting"],
       difficulty: "Easy",
@@ -50,7 +50,7 @@ const HiddenGems = () => {
       id: 4,
       name: "Kauleshwari Devi Temple",
       location: "Deoghar",
-      image: "https://jharkhand.sbs/images/kauleshwari-temple.jpg",
+      image: "https://seawatersports.com/images/places/kauleshwari-devi-temple.png",
       description: "A mystical hilltop temple offering panoramic views and deep spiritual connection with nature",
       highlights: ["Hilltop Views", "Ancient Shrine", "Sunset Points", "Spiritual Retreat"],
       difficulty: "Moderate Climb",
@@ -63,7 +63,7 @@ const HiddenGems = () => {
       id: 5,
       name: "Koderma Rock Climbing Site",
       location: "Koderma",
-      image: "https://jharkhand.sbs/images/koderma-rocks.jpg",
+      image: "https://www.seawatersports.com/images/activies/fuatures/rappelling.jpg",
       description: "Natural rock formations creating perfect climbing challenges amidst scenic landscapes",
       highlights: ["Rock Climbing", "Natural Formations", "Adventure Sports", "Scenic Views"],
       difficulty: "Challenging",
@@ -76,7 +76,7 @@ const HiddenGems = () => {
       id: 6,
       name: "Usri Falls",
       location: "Giridih",
-      image: "https://jharkhand.sbs/images/usri-falls.jpg",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Ushri_falls.JPG/1200px-Ushri_falls.JPG",
       description: "A hidden cascade flowing through rugged terrain, creating natural pools perfect for a refreshing dip",
       highlights: ["Natural Pools", "Rugged Beauty", "Swimming Spots", "Peaceful Ambiance"],
       difficulty: "Moderate Trek",
