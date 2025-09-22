@@ -18,7 +18,7 @@ const ReligiousTourism = () => {
       id: 1,
       name: "Baba Baidyanath Dham",
       location: "Deoghar",
-      image: "https://incredibleindia.gov.in/assets/uploads/feature/baba-baidyanath-dham.jpg",
+      image: "https://baidyanathnagri.com/wp-content/uploads/2022/01/bababaidyabathdham-1.jpg",
       description: "One of the 12 sacred Jyotirlingas of Lord Shiva, attracting millions of pilgrims annually",
       highlights: ["Jyotirlinga Temple", "Kanwar Yatra", "Sacred Rituals", "Spiritual Atmosphere"],
       bestTime: "October - March",
