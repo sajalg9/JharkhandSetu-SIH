@@ -6,8 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import Login from "./pages/Login and Signup page/Login";
+import Signup from "./pages/Login and Signup page/Signup";
 import AdminSignup from "./pages/AdminSignup";
 import NatureTourism from "./pages/NatureTourism";
 import ReligiousTourism from "./pages/ReligiousTourism";
@@ -16,7 +16,7 @@ import AdventureTourism from "./pages/AdventureTourism";
 import HeritageTourism from "./pages/HeritageTourism";
 import HiddenGems from "./pages/HiddenGems";
 import TouristDashboard from "./pages/TouristDashboard/TouristDashboard";
-import GuideDashboard from "./pages/GuideDashboard";
+import GuideDashboard from "./pages/GuideDashboard/GuideDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProfileEdit from "./pages/ProfileEdit";
 
@@ -29,8 +29,8 @@ const AppRoutes = () => {
   // Debug log to see what currentUser contains
   console.log('Current user in App:', currentUser);
 
-  // Create safe user profile object with proper typing
-  const safeUserProfile = currentUser?.profile ? {
+  // Create safe user profile object for Tourist with proper typing
+  const safeTouristProfile = currentUser?.profile ? {
     firstName: currentUser.profile.firstName,
     lastName: currentUser.profile.lastName,
     phone: currentUser.profile.phone,
@@ -38,6 +38,21 @@ const AppRoutes = () => {
     location: currentUser.profile.location,
     dateOfBirth: currentUser.profile.dateOfBirth,
     interests: currentUser.profile.interests,
+  } : undefined;
+
+  // Create safe user profile object for Guide with proper typing
+  const safeGuideProfile = currentUser?.profile ? {
+    firstName: currentUser.profile.firstName,
+    lastName: currentUser.profile.lastName,
+    phone: currentUser.profile.phone,
+    bio: currentUser.profile.bio,
+    location: currentUser.profile.location,
+    dateOfBirth: currentUser.profile.dateOfBirth,
+    specializations: currentUser.profile.specializations || ['Cultural Tours', 'Adventure Tours', 'Wildlife Safari'],
+    languages: currentUser.profile.languages || ['Hindi', 'English', 'Odia'],
+    rating: currentUser.profile.rating || 4.8,
+    totalReviews: currentUser.profile.totalReviews || 23,
+    experience: currentUser.profile.experience || 3,
   } : undefined;
 
   return (
@@ -54,7 +69,7 @@ const AppRoutes = () => {
           <TouristDashboard 
             username={currentUser?.username}
             email={currentUser?.email}
-           
+            
           />
         } 
       />
@@ -71,7 +86,32 @@ const AppRoutes = () => {
         } 
       />
       
-      <Route path="/guide-dashboard" element={<GuideDashboard />} />
+      {/* Main GuideDashboard route with nested routing */}
+      <Route 
+        path="/GuideDashboard/*" 
+        element={
+          <GuideDashboard 
+            username={currentUser?.username}
+            email={currentUser?.email}
+            
+            isVerified={currentUser?.isVerified || false}
+          />
+        } 
+      />
+      
+      {/* Alternative lowercase guide dashboard route */}
+      <Route 
+        path="/guide-dashboard/*" 
+        element={
+          <GuideDashboard 
+            username={currentUser?.username}
+            email={currentUser?.email}
+            
+            isVerified={currentUser?.isVerified || false}
+          />
+        } 
+      />
+
       <Route path="/admin-dashboard" element={<AdminDashboard />} />
       <Route 
         path="/profile/edit" 

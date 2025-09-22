@@ -185,19 +185,7 @@ export default function UserProfileDropdown() {
               </div>
             </Link>
 
-            {currentUser.role === 'guide' && (
-              <Link
-                to="/guide/profile"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
-              >
-                <Award className="h-4 w-4 mr-3 text-gray-400" />
-                <div>
-                  <p className="font-medium">Guide Profile</p>
-                  <p className="text-xs text-gray-500">Manage your guide credentials</p>
-                </div>
-              </Link>
-            )}
+           
 
             <Link
               to="/bookings"
