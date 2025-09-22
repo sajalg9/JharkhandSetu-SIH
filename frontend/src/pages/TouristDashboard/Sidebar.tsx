@@ -51,6 +51,15 @@ const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Handle logo click to go to home and scroll to top
+  const handleLogoClick = () => {
+    navigate('/');
+    setSidebarOpen(false); // Close sidebar on mobile
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  };
+
   // Fallback to mock data if no user data is provided
   const userData = currentUser || {
     profile: {
