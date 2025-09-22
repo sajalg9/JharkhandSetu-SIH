@@ -14,7 +14,7 @@ const ReligiousTourism = () => {
 
   // Featured religious attractions
   const featuredAttractions = [
-    {
+   {
       id: 1,
       name: "Baba Baidyanath Dham",
       location: "Deoghar",
@@ -30,7 +30,7 @@ const ReligiousTourism = () => {
       id: 2,
       name: "Naulakha Mandir",
       location: "Deoghar",
-      image: "https://incredibleindia.gov.in/assets/uploads/feature/naulakha-mandir.jpg",
+      image: "https://upload.wikimedia.org/wikipedia/commons/0/01/Naulakha_Temple.jpg",
       description: "Beautiful Radha-Krishna temple built in 1940, resembling the architecture of Belur Math",
       highlights: ["Radha-Krishna Worship", "Beautiful Architecture", "Peaceful Environment", "Cultural Programs"],
       bestTime: "Year Round",
@@ -42,7 +42,7 @@ const ReligiousTourism = () => {
       id: 3,
       name: "Chechaka Dham",
       location: "Chechakeshwar",
-      image: "https://jharkhand.sbs/images/places/chechaka_dham.jpeg",
+      image: "https://images.news18.com/ibnkhabar/uploads/2022/12/2291793_HYP_0_FEATUREIMG_20221221_233408.jpg",
       description: "Revered Shiva temple known as Mini Baba Dham, popular among local devotees",
       highlights: ["Shiva Temple", "Local Pilgrimage", "Religious Ceremonies", "Peaceful Atmosphere"],
       bestTime: "October - March",
