@@ -216,14 +216,17 @@ const Hero = () => {
       </nav>
 
       {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-0">
-        <img 
-          src={heroImage} 
-          alt="Beautiful landscapes of Jharkhand" 
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/60 to-secondary/70"></div>
-      </div>
+     <div className="absolute inset-0 z-0">
+  <video 
+    src="https://assets.mixkit.co/active_storage/video_items/100408/1724196459/100408-video-720.mp4"
+    autoPlay
+    loop
+    muted
+    playsInline
+    className="w-full h-full object-cover"
+  />
+  <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/60 to-secondary/70"></div>
+</div>
 
       {/* Hero Content */}
       <div className="relative z-10 flex-1 flex items-center justify-center">
