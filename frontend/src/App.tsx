@@ -19,6 +19,7 @@ import TouristDashboard from "./pages/TouristDashboard/TouristDashboard";
 import GuideDashboard from "./pages/GuideDashboard/GuideDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProfileEdit from "./pages/ProfileEdit";
+import ARExperience from "./pages/ARExperience";
 
 const queryClient = new QueryClient();
 
@@ -128,6 +129,7 @@ const AppRoutes = () => {
       <Route path="/tourism/adventure" element={<AdventureTourism />} />
       <Route path="/tourism/heritage" element={<HeritageTourism />} />
       <Route path="/hidden-gems" element={<HiddenGems />} />
+      <Route path="/ar-experience" element={<ARExperience />} />
       
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
       <Route path="*" element={<NotFound />} />
