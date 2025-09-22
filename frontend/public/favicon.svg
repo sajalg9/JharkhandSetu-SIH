@@ -1,0 +1,19 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22c55e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background Circle -->
+  <circle cx="16" cy="16" r="15" fill="url(#grad1)"/>
+  
+  <!-- Star/Compass icon representing navigation/exploration -->
+  <path d="M16 6L17.5 13L24 14L17.5 15L16 22L14.5 15L8 14L14.5 13L16 6Z" fill="white"/>
+  
+  <!-- Small bridge/setu symbol -->
+  <path d="M8 20 Q16 16 24 20" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <circle cx="8" cy="20" r="1" fill="white"/>
+  <circle cx="24" cy="20" r="1" fill="white"/>
+</svg>
