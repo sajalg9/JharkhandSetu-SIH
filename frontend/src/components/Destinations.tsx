@@ -113,7 +113,21 @@ const Destinations = () => {
           <Button 
             variant="hero" 
             size="lg"
-            onClick={() => navigate('/hidden-gems')}
+            onClick={() => {
+              // Scroll to top immediately
+              window.scrollTo({
+                top: 0,
+                left: 0,
+                behavior: 'instant'
+              });
+              
+              navigate('/hidden-gems');
+              
+              // Ensure scroll to top after navigation
+              setTimeout(() => {
+                window.scrollTo(0, 0);
+              }, 100);
+            }}
           >
             <MapPin className="w-5 h-5" />
             Explore Hidden Gems

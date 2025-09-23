@@ -56,12 +56,30 @@ const Features = () => {
   };
 
   const handleCategoryClick = (categoryName: string) => {
+    // Scroll to top immediately
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'instant'
+    });
+    
     const config = categoryConfig[categoryName];
     if (config?.route) {
       navigate(config.route);
     } else if (categoryName === "Hidden Gems") {
       navigate("/hidden-gems");
+    } else if (categoryName === "Real-time Updates") {
+      navigate("/real-time-updates");
+    } else if (categoryName === "Sustainable Tourism") {
+      navigate("/sustainable-tourism");
+    } else if (categoryName === "Emergency Support") {
+      navigate("/emergency-support");
     }
+    
+    // Ensure scroll to top after navigation
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+    }, 100);
   };
 
   const features = [
@@ -81,7 +99,7 @@ const Features = () => {
       description: "Live transport info, weather updates, and location-based recommendations from jharkhand.sbs",
       color: "text-tertiary",
       bgColor: "bg-tertiary/10",
-      isTourismCategory: false
+      isTourismCategory: true
     },
     {
       icon: Globe,
@@ -89,7 +107,7 @@ const Features = () => {
       description: "Eco-friendly travel options that benefit local communities and preserve heritage",
       color: "text-accent",
       bgColor: "bg-accent/10",
-      isTourismCategory: false
+      isTourismCategory: true
     },
     {
       icon: Shield,
@@ -97,7 +115,7 @@ const Features = () => {
       description: "24/7 emergency helplines and tourism assistance from official Jharkhand sources",
       color: "text-secondary",
       bgColor: "bg-secondary/10",
-      isTourismCategory: false
+      isTourismCategory: true
     }
   ];
 
