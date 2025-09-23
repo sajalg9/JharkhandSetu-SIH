@@ -93,38 +93,6 @@ const CulturalTourism = () => {
     }
   ];
 
-  // Tribal communities information
-  const tribalCommunities = [
-    {
-      name: "Santhal",
-      population: "2.8 Million",
-      districts: ["Dumka", "Sahebganj", "Pakur"],
-      specialties: ["Traditional Music", "Santhal Dance", "Agriculture"],
-      festivals: ["Sohrai", "Karam", "Baha"]
-    },
-    {
-      name: "Munda",
-      population: "1.2 Million", 
-      districts: ["Khunti", "Ranchi", "West Singhbhum"],
-      specialties: ["Iron Working", "Traditional Medicine", "Forest Knowledge"],
-      festivals: ["Sarhul", "Karma", "Sohrai"]
-    },
-    {
-      name: "Oraon",
-      population: "1.8 Million",
-      districts: ["Lohardaga", "Gumla", "Simdega"],
-      specialties: ["Traditional Agriculture", "Folk Tales", "Herbal Medicine"],
-      festivals: ["Sarhul", "Karam", "Jitiya"]
-    },
-    {
-      name: "Ho",
-      population: "1.0 Million",
-      districts: ["East Singhbhum", "West Singhbhum"],
-      specialties: ["Metal Crafts", "Traditional Hunting", "Tribal Art"],
-      festivals: ["Maghe", "Kolom", "Batauli"]
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
       {/* Hero Section */}

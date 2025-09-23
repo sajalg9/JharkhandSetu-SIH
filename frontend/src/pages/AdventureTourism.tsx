@@ -64,37 +64,6 @@ const AdventureTourism = () => {
     }
   ];
 
-  // Adventure activities
-  const adventureActivities = [
-    {
-      name: "Mountain Trekking",
-      icon: Mountain,
-      description: "Explore Jharkhand's highest peaks and scenic hills",
-      locations: ["Parasnath Hills", "Trikut Hills", "Canary Hill"],
-      difficulty: "Easy to Difficult"
-    },
-    {
-      name: "Water Sports",
-      icon: Zap,
-      description: "Enjoy boating, fishing, and water activities",
-      locations: ["Massanjore Dam", "Dimna Lake", "Konar Dam"],
-      difficulty: "Easy to Moderate"
-    },
-    {
-      name: "Wildlife Safari",
-      icon: Compass,
-      description: "Adventure through national parks and wildlife sanctuaries",
-      locations: ["Hazaribagh National Park", "Betla National Park", "Dalma Sanctuary"],
-      difficulty: "Easy"
-    },
-    {
-      name: "Rock Climbing",
-      icon: Mountain,
-      description: "Challenge yourself on natural rock formations",
-      locations: ["Trikut Hills", "Parasnath Hills", "Rock Garden Ranchi"],
-      difficulty: "Moderate to Difficult"
-    }
-  ];
 
   // Adventure activities
   const adventureActivities = [
