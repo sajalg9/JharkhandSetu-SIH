@@ -13,13 +13,46 @@ const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 // Available Gemini models (in order of preference)
 const GEMINI_MODEL_NAMES = [
-  'gemini-2.5-flash',      // Latest and fastest Gemini model (working!)
-  'gemini-2.5-pro',        // Most capable Gemini model
+  'gemini-2.5-pro',        // Pro mode prioritized as requested - most capable model
+  'gemini-2.5-flash',      // Latest and fastest Gemini model (fallback)
   'gemini-2.0-flash',      // Alternative fast model
   'gemini-2.0-flash-001',  // Stable version
-  'gemini-pro-latest',     // Fallback latest model
+  'gemini-pro-latest',     // Fallback latest pro model
   'gemini-flash-latest',   // Fallback fast model
 ];
+
+// Guardrails configuration for maintaining focus on Jharkhand tourism
+const GUARDRAILS_CONFIG = {
+  // Off-topic keywords that should trigger redirection
+  OFF_TOPIC_KEYWORDS: [
+    'programming', 'code', 'cpp', 'python', 'javascript', 'java', 'html', 'css',
+    'algorithm', 'fibonacci', 'sorting', 'database', 'sql', 'API', 'framework',
+    'software', 'development', 'technology', 'computer', 'laptop', 'mobile app',
+    'cryptocurrency', 'bitcoin', 'stock market', 'investment', 'business model',
+    'politics', 'election', 'government policy', 'war', 'conflict', 'religion debate',
+    'medical advice', 'diagnosis', 'medicine', 'health treatment', 'legal advice',
+    'mathematics', 'physics', 'chemistry', 'biology', 'homework', 'assignment'
+  ],
+  
+  // Tourism-related keywords that are on-topic
+  ON_TOPIC_KEYWORDS: [
+    'jharkhand', 'ranchi', 'tourism', 'travel', 'visit', 'trip', 'itinerary',
+    'waterfall', 'temple', 'culture', 'food', 'accommodation', 'hotel', 'transport',
+    'places', 'destination', 'sightseeing', 'adventure', 'nature', 'wildlife',
+    'festival', 'tradition', 'guide', 'cost', 'budget', 'weather', 'season'
+  ],
+
+  // Canned responses for different off-topic scenarios
+  REDIRECT_RESPONSES: {
+    programming: "I see you're asking about programming, but I'm your dedicated Jharkhand tourism guide! 🏞️ Let me help you plan an amazing trip instead. Would you like to know about the stunning waterfalls of Ranchi or the rich tribal culture of Jharkhand?",
+    
+    general_offtopic: "That's an interesting question, but my expertise is in helping you discover the incredible beauty of Jharkhand! 🌟 I can assist you with travel planning, local attractions, cultural experiences, and everything related to Jharkhand tourism. What would you like to explore about Jharkhand?",
+    
+    medical_legal: "I can't provide medical or legal advice, but I can definitely help you plan a rejuvenating trip to Jharkhand! 🧘‍♀️ The state has many peaceful locations like Netarhat hill station and spiritual sites like Baidyanath Dham. Would you like to know more about wellness tourism in Jharkhand?",
+    
+    business_finance: "While I can't discuss business or finance topics, I can help you plan a cost-effective trip to Jharkhand! 💰 Let me share some budget-friendly travel tips and affordable attractions. What's your budget range for exploring Jharkhand?"
+  }
+};
 
 class GeminiTripPlannerService {
   private model: any = null;
@@ -57,6 +90,94 @@ class GeminiTripPlannerService {
     }
 
     throw new Error('All Gemini models failed to initialize. Please check your API key and billing status.');
+  }
+
+  // Intent Classification - Determine if the user's question is on-topic or off-topic
+  private classifyIntent(message: string): { intent: string; confidence: number } {
+    const normalizedMessage = message.toLowerCase();
+    
+    // Count off-topic keywords
+    const offTopicMatches = GUARDRAILS_CONFIG.OFF_TOPIC_KEYWORDS.filter(keyword => 
+      normalizedMessage.includes(keyword.toLowerCase())
+    );
+    
+    // Count on-topic keywords
+    const onTopicMatches = GUARDRAILS_CONFIG.ON_TOPIC_KEYWORDS.filter(keyword => 
+      normalizedMessage.includes(keyword.toLowerCase())
+    );
+
+    // Specific programming patterns
+    const programmingPatterns = [
+      /\b(function|class|variable|loop|array|object)\b/i,
+      /\b(print|console\.log|return|if.*else|for.*loop)\b/i,
+      /\b(algorithm|fibonacci|sorting|recursive)\b/i,
+      /\b(cpp|python|java|javascript|html|css|sql)\b/i
+    ];
+
+    const hasProgrammingPattern = programmingPatterns.some(pattern => pattern.test(message));
+
+    // Classification logic
+    if (hasProgrammingPattern || offTopicMatches.length >= 2) {
+      return { intent: 'programming', confidence: 0.9 };
+    }
+    
+    if (offTopicMatches.length > 0 && onTopicMatches.length === 0) {
+      return { intent: 'off_topic', confidence: 0.8 };
+    }
+    
+    if (onTopicMatches.length > 0) {
+      return { intent: 'tourism', confidence: 0.9 };
+    }
+
+    // Default to tourism if unclear (benefit of doubt for travel-related queries)
+    return { intent: 'tourism', confidence: 0.5 };
+  }
+
+  // Policy Enforcement - Apply guardrails based on classified intent
+  private enforceGuardrails(message: string): { allowed: boolean; response?: string } {
+    const classification = this.classifyIntent(message);
+    
+    // Allow tourism-related questions
+    if (classification.intent === 'tourism') {
+      return { allowed: true };
+    }
+    
+    // Block and redirect off-topic questions
+    if (classification.intent === 'programming') {
+      return { 
+        allowed: false, 
+        response: GUARDRAILS_CONFIG.REDIRECT_RESPONSES.programming 
+      };
+    }
+    
+    if (classification.intent === 'off_topic') {
+      // Check for specific categories
+      const normalizedMessage = message.toLowerCase();
+      
+      if (normalizedMessage.includes('medical') || normalizedMessage.includes('legal') || 
+          normalizedMessage.includes('health') || normalizedMessage.includes('law')) {
+        return { 
+          allowed: false, 
+          response: GUARDRAILS_CONFIG.REDIRECT_RESPONSES.medical_legal 
+        };
+      }
+      
+      if (normalizedMessage.includes('business') || normalizedMessage.includes('finance') || 
+          normalizedMessage.includes('investment') || normalizedMessage.includes('money')) {
+        return { 
+          allowed: false, 
+          response: GUARDRAILS_CONFIG.REDIRECT_RESPONSES.business_finance 
+        };
+      }
+      
+      return { 
+        allowed: false, 
+        response: GUARDRAILS_CONFIG.REDIRECT_RESPONSES.general_offtopic 
+      };
+    }
+
+    // If confidence is low, allow with tourism context
+    return { allowed: true };
   }
 
   private formatTripContext(preferences: TripPreferences): string {
@@ -411,13 +532,7 @@ Be friendly and informative.
     ];
   }
 
-  private generateChatFollowUpQuestions(message: string): string[] {
-    return [
-      "Would you like more specific recommendations?",
-      "Should I suggest similar experiences?",
-      "Would you like practical travel tips?"
-    ];
-  }
+
 
   private generateId(): string {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
@@ -431,6 +546,91 @@ Be friendly and informative.
   // Get conversation history
   getHistory(): Array<{ role: string; parts: string }> {
     return this.conversationHistory;
+  }
+
+  // Handle chat messages with guardrails enforcement
+  async handleChatMessage(message: string): Promise<GeminiResponse> {
+    try {
+      // Apply guardrails to user message
+      const guardrailsCheck = this.enforceGuardrails(message);
+      if (!guardrailsCheck.allowed) {
+        return {
+          message: guardrailsCheck.response!,
+          error: undefined,
+          suggestions: ['Tell me about places to visit in Jharkhand', 'What are the best wildlife sanctuaries?', 'Plan a cultural tour for me']
+        };
+      }
+
+      // Initialize model if not already done
+      await this.initializeModel();
+      
+      // Create tourism-focused prompt
+      const tourismPrompt = `
+You are a specialized Jharkhand tourism assistant. Focus only on travel, tourism, and cultural information about Jharkhand state in India.
+
+User Question: ${message}
+
+Please provide helpful information about Jharkhand tourism, including destinations, culture, heritage sites, wildlife, festivals, local cuisine, accommodation, transportation, and travel tips. Keep your response focused on tourism-related topics only.
+`;
+      
+      // Add to conversation history
+      this.conversationHistory.push({ role: 'user', parts: tourismPrompt });
+      
+      const result = await this.model.generateContent(tourismPrompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      // Add AI response to history
+      this.conversationHistory.push({ role: 'model', parts: text });
+      
+      return {
+        message: text,
+        error: undefined,
+        followUpQuestions: this.generateChatFollowUpQuestions(message)
+      };
+    } catch (error) {
+      console.error('Error in chat:', error);
+      return {
+        message: 'I apologize, but I encountered an error while processing your request. Please try asking about Jharkhand tourism destinations, activities, or travel planning.',
+        error: error instanceof Error ? error.message : 'Unknown error occurred',
+        suggestions: ['Popular tourist destinations in Jharkhand', 'Best time to visit Jharkhand', 'Cultural experiences in Jharkhand']
+      };
+    }
+  }
+
+  // Generate follow-up questions based on user input
+  private generateChatFollowUpQuestions(userMessage: string): string[] {
+    const normalizedMessage = userMessage.toLowerCase();
+    
+    if (normalizedMessage.includes('destination') || normalizedMessage.includes('place')) {
+      return [
+        'Would you like to know about adventure activities at these destinations?',
+        'What type of accommodation are you looking for?',
+        'Are you interested in cultural experiences nearby?'
+      ];
+    }
+    
+    if (normalizedMessage.includes('culture') || normalizedMessage.includes('festival')) {
+      return [
+        'Would you like to know about local handicrafts and shopping?',
+        'Are you interested in traditional cuisine experiences?',
+        'Would you like information about tribal heritage sites?'
+      ];
+    }
+    
+    if (normalizedMessage.includes('wildlife') || normalizedMessage.includes('nature')) {
+      return [
+        'Would you like to know about safari booking procedures?',
+        'Are you interested in eco-tourism options?',
+        'Would you like information about bird watching spots?'
+      ];
+    }
+    
+    return [
+      'Would you like me to help plan a complete itinerary?',
+      'Are you interested in specific activities or experiences?',
+      'Would you like information about travel logistics?'
+    ];
   }
 }
 

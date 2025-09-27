@@ -100,8 +100,8 @@ const PlanTrip = () => {
       
       setState(prev => ({ ...prev, isTyping: true }));
 
-      // Get AI response
-      const response = await geminiTripPlannerService.chatWithAI(message, state.currentItinerary);
+      // Get AI response with guardrails enforcement
+      const response = await geminiTripPlannerService.handleChatMessage(message);
       
       setState(prev => ({ ...prev, isTyping: false }));
 
@@ -112,7 +112,7 @@ const PlanTrip = () => {
       // Add AI response
       addMessage(response.message, 'ai');
 
-      // Update suggestions
+      // Update suggestions and follow-up questions
       if (response.suggestions) setSuggestions(response.suggestions);
       if (response.followUpQuestions) setFollowUpQuestions(response.followUpQuestions);
 
