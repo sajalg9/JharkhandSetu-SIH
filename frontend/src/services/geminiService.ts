@@ -9,15 +9,54 @@ import {
 } from '@/types/ai-planner';
 
 // Initialize Gemini API
-const API_KEY = 'AIzaSyAeSJRBRagZPzqXew488EhiO2FG7508D7o';
-const genAI = new GoogleGenerativeAI(API_KEY);
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+
+// Available Gemini models (in order of preference)
+const GEMINI_MODEL_NAMES = [
+  'gemini-2.5-flash',      // Latest and fastest Gemini model (working!)
+  'gemini-2.5-pro',        // Most capable Gemini model
+  'gemini-2.0-flash',      // Alternative fast model
+  'gemini-2.0-flash-001',  // Stable version
+  'gemini-pro-latest',     // Fallback latest model
+  'gemini-flash-latest',   // Fallback fast model
+];
 
 class GeminiTripPlannerService {
-  private model;
+  private model: any = null;
   private conversationHistory: Array<{ role: string; parts: string }> = [];
+  private isInitialized = false;
 
   constructor() {
-    this.model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    // Lazy initialization - will be done when first used
+  }
+
+  private async initializeModel() {
+    if (this.isInitialized) return;
+
+    if (!API_KEY) {
+      throw new Error('Gemini API key not found. Please set VITE_GEMINI_API_KEY in your environment variables.');
+    }
+
+    const genAI = new GoogleGenerativeAI(API_KEY);
+
+    // Try each model until one works
+    for (const modelName of GEMINI_MODEL_NAMES) {
+      try {
+        const testModel = genAI.getGenerativeModel({ model: modelName });
+        
+        // Test the model with a simple prompt
+        await testModel.generateContent('Hello');
+        
+        this.model = testModel;
+        this.isInitialized = true;
+        return;
+      } catch (error) {
+        // Continue to next model if current one fails
+        continue;
+      }
+    }
+
+    throw new Error('All Gemini models failed to initialize. Please check your API key and billing status.');
   }
 
   private formatTripContext(preferences: TripPreferences): string {
@@ -154,6 +193,9 @@ Make sure to:
 
   async generateItinerary(preferences: TripPreferences): Promise<GeminiResponse> {
     try {
+      // Initialize model if not already done
+      await this.initializeModel();
+      
       const prompt = this.createStructuredPrompt(preferences);
       
       // Add to conversation history
@@ -211,6 +253,9 @@ Make sure to:
 
   async chatWithAI(message: string, context?: CompleteItinerary): Promise<GeminiResponse> {
     try {
+      // Initialize model if not already done
+      await this.initializeModel();
+      
       let prompt = '';
       
       if (context) {

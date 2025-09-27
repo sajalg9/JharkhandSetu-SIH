@@ -19,7 +19,14 @@ const Hero = () => {
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      // Get the element's position and subtract navbar height
+      const elementPosition = element.offsetTop;
+      const offset = 80; // navbar height
+      
+      window.scrollTo({
+        top: elementPosition - offset,
+        behavior: 'smooth'
+      });
     }
     setIsMenuOpen(false);
   };

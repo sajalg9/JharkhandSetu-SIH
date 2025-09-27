@@ -1,21 +1,63 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { TripPreferences, CompleteItinerary, GeminiResponse, JHARKHAND_DESTINATIONS, CULTURAL_EXPERIENCES, SEASONAL_RECOMMENDATIONS } from '@/types/ai-planner';
 
-// Initialize Gemini AI with API key
-const API_KEY = 'AIzaSyAeSJRBRagZPzqXew488EhiO2FG7508D7o';
+// Initialize Gemini AI with API key from environment
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+
+// Available Gemini models (in order of preference)
+const GEMINI_MODEL_NAMES = [
+  'gemini-2.5-flash',      // Latest and fastest Gemini model (working!)
+  'gemini-2.5-pro',        // Most capable Gemini model
+  'gemini-2.0-flash',      // Alternative fast model
+  'gemini-2.0-flash-001',  // Stable version
+  'gemini-pro-latest',     // Fallback latest model
+  'gemini-flash-latest',   // Fallback fast model
+];
 
 class GeminiTripPlannerService {
-  private genAI: GoogleGenerativeAI;
-  private model: any;
+  private genAI: GoogleGenerativeAI | null = null;
+  private model: any = null;
+  private isInitialized = false;
 
   constructor() {
+    // Lazy initialization - will be done when first used
+  }
+
+  private async initializeModel() {
+    if (this.isInitialized) return;
+
+    if (!API_KEY) {
+      throw new Error('Gemini API key not found. Please set VITE_GEMINI_API_KEY in your environment variables.');
+    }
+
     this.genAI = new GoogleGenerativeAI(API_KEY);
-    this.model = this.genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    // Try each model until one works
+    for (const modelName of GEMINI_MODEL_NAMES) {
+      try {
+        const testModel = this.genAI.getGenerativeModel({ model: modelName });
+        
+        // Test the model with a simple prompt
+        await testModel.generateContent('Hello');
+        
+        this.model = testModel;
+        this.isInitialized = true;
+        return;
+      } catch (error) {
+        // Continue to next model if current one fails
+        continue;
+      }
+    }
+
+    throw new Error('All Gemini models failed to initialize. Please check your API key and billing status.');
   }
 
   // Generate trip plan based on preferences
   async generateTripPlan(preferences: TripPreferences): Promise<GeminiResponse> {
     try {
+      // Initialize model if not already done
+      await this.initializeModel();
+      
       const prompt = this.buildTripPlanPrompt(preferences);
       const result = await this.model.generateContent(prompt);
       const response = await result.response;
@@ -34,6 +76,9 @@ class GeminiTripPlannerService {
   // Chat with AI about trip planning
   async chatWithAI(message: string, context?: any): Promise<GeminiResponse> {
     try {
+      // Initialize model if not already done
+      await this.initializeModel();
+      
       const prompt = this.buildChatPrompt(message, context);
       const result = await this.model.generateContent(prompt);
       const response = await result.response;
@@ -56,6 +101,9 @@ class GeminiTripPlannerService {
   // Modify existing itinerary
   async modifyItinerary(itinerary: CompleteItinerary, modification: string): Promise<GeminiResponse> {
     try {
+      // Initialize model if not already done
+      await this.initializeModel();
+      
       const prompt = this.buildModificationPrompt(itinerary, modification);
       const result = await this.model.generateContent(prompt);
       const response = await result.response;

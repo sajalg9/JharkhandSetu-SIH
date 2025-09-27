@@ -46,7 +46,8 @@ app.use(cors({
     'http://localhost:5173', // Vite default port
     'http://localhost:8080', // Your current frontend port
     'http://localhost:3000', // Development port
-    'http://localhost:4173'  // Vite preview port
+    'http://localhost:4173',  // Vite preview port
+    process.env.FRONTEND_URL || 'https://your-app-name.vercel.app' // Production URL
   ],
   credentials: true
 }));
@@ -76,3 +77,6 @@ app.use((err, req, res, next) => {
 app.listen(3000, () => {
   console.log('Server is running on port 3000');
 });
+
+// Export for Vercel
+export default app;

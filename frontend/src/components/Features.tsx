@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { tourismCategories } from "@/data/jharkhnadTourismData";
 import { useNavigate } from "react-router-dom";
 import { 
-  Brain, 
   MapPin, 
   Users, 
   ShoppingBag, 
@@ -167,13 +166,6 @@ const Features = () => {
               </Card>
             );
           })}
-        </div>
-
-        <div className="text-center">
-          <Button variant="hero" size="lg">
-            <Brain className="w-5 h-5" />
-            Try AI Assistant
-          </Button>
         </div>
       </div>
     </section>
