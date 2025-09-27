@@ -100,6 +100,7 @@ const ARExperience: React.FC = () => {
                 webARUrl="https://mywebar.com/p/Project_2_u8mtydj6i3"
                 title="Temple Experience"
                 description="Explore sacred temples in AR"
+                thumbnail="/qr-code.png"
                 className="border-2 border-primary/20 shadow-lg hover:shadow-xl transition-all duration-300"
               />
             </div>
