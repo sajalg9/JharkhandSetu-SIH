@@ -58,47 +58,47 @@ const ARExperience: React.FC = () => {
       videoUrl: "https://www.youtube.com/embed/aAYUoBpaXT0",
       gradient: "linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a90e2 100%)",
       image: "https://i.pinimg.com/736x/a1/13/67/a11367818e26a6ba5799d37077d2c18a.jpg",
-      icon: "🏔️"
+      icon: ""
     },
     {
       id: 2,
       name: "Chandil Dam",
       subtitle: "Serene Water Paradise",
       description: "A magnificent water reservoir surrounded by rolling hills and lush greenery, offering breathtaking views and peaceful boat rides across crystal-clear waters in one of Jharkhand's most scenic locations.",
-      videoUrl: "",
+      videoUrl: "https://www.youtube.com/embed/81LD2PJrBmc",
       gradient: "linear-gradient(135deg, #0f4c75 0%, #3282b8 50%, #bbe1fa 100%)",
       image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0b/4e/2f/6c/chandil-dam.jpg?w=1400&h=1400&s=1",
-      icon: "🌊"
+      icon: ""
     },
     {
       id: 3,
       name: "Kiriburu",
       subtitle: "Mining Heritage Hub",
       description: "Explore the perfect blend of industrial heritage and natural beauty, where ancient mining traditions meet stunning mountain landscapes and vibrant tribal culture in the heart of Jharkhand's iron ore region.",
-      videoUrl: "",
+      videoUrl: "https://www.youtube.com/embed/pjOHHazNBss",
       gradient: "linear-gradient(135deg, #2d5016 0%, #3e6b1f 50%, #7cb342 100%)",
-      image: "https://www.holidify.com/images/cmsuploads/compressed/shutterstock_1058881863_20200306174633_20200306174702.jpg",
-      icon: "⛏️"
+      image: "/kiriburu-thumb.webp",
+      icon: ""
     },
     {
       id: 4,
       name: "Parasnath",
       subtitle: "Highest Peak of Jharkhand",
       description: "Standing tall as Jharkhand's highest peak, Parasnath offers spiritual tranquility with its sacred Jain temples and panoramic views. Journey through this significant center for Jainism and witness majestic mountain vistas.",
-      videoUrl: "",
+      videoUrl: "https://www.youtube.com/embed/kzgw0qjQRgw",
       gradient: "linear-gradient(135deg, #8b4513 0%, #cd853f 50%, #daa520 100%)",
       image: "https://www.trawell.in/admin/images/upload/895589314Parasnath_Hills_Main.jpg",
-      icon: "⛰️"
+      icon: ""
     },
     {
       id: 5,
       name: "Getalsud Dam",
       subtitle: "Engineering Marvel",
       description: "Witness the grandeur of modern engineering amidst natural beauty, where the massive dam structure creates perfect harmony between human achievement and nature's splendor in this breathtaking water conservation project.",
-      videoUrl: "",
+      videoUrl: "https://www.youtube.com/embed/6NJJMH2k9LE",
       gradient: "linear-gradient(135deg, #483d8b 0%, #6a5acd 50%, #9370db 100%)",
       image: "https://www.etvbharat.com/h-upload/2022/08/01/1329x747_431855-getalsud-dam-1.webp",
-      icon: "🏗️"
+      icon: ""
     }
   ];
 
@@ -193,6 +193,8 @@ const ARExperience: React.FC = () => {
                   style={{
                     background: city.id === 1 
                       ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/netarhat-bg.jpg')`
+                      : city.id === 3
+                      ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/kiriburu-bg.jpg')`
                       : `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), ${city.gradient}`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
