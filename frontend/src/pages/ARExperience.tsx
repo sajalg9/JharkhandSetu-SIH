@@ -87,7 +87,7 @@ const ARExperience: React.FC = () => {
       description: "Standing tall as Jharkhand's highest peak, Parasnath offers spiritual tranquility with its sacred Jain temples and panoramic views. Journey through this significant center for Jainism and witness majestic mountain vistas.",
       videoUrl: "https://www.youtube.com/embed/kzgw0qjQRgw",
       gradient: "linear-gradient(135deg, #8b4513 0%, #cd853f 50%, #daa520 100%)",
-      image: "https://www.trawell.in/admin/images/upload/895589314Parasnath_Hills_Main.jpg",
+      image: "/parasnath-thumb.webp",
       icon: ""
     },
     {
@@ -195,6 +195,8 @@ const ARExperience: React.FC = () => {
                       ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/netarhat-bg.jpg')`
                       : city.id === 3
                       ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/kiriburu-bg.jpg')`
+                      : city.id === 4
+                      ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/parasnath-bg.jpg')`
                       : `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), ${city.gradient}`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
