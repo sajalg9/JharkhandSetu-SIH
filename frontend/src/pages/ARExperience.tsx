@@ -1,10 +1,107 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Camera, Smartphone, Eye } from 'lucide-react';
+import { ArrowLeft, Camera, Smartphone, Eye, X } from 'lucide-react';
 import ARViewer from '../components/AR/ARViewer';
 import WebARViewer from '../components/AR/WebARViewer';
 
 const ARExperience: React.FC = () => {
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+  const [currentCityIndex, setCurrentCityIndex] = useState(0);
+  const videoModalRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const nextCity = () => {
+    setCurrentCityIndex((prev) => (prev + 1) % cityExperiences.length);
+  };
+
+  const prevCity = () => {
+    setCurrentCityIndex((prev) => (prev - 1 + cityExperiences.length) % cityExperiences.length);
+  };
+
+  const goToCity = (index: number) => {
+    setCurrentCityIndex(index);
+  };
+
+  const openVideoFullscreen = (videoUrl: string) => {
+    setSelectedVideo(videoUrl);
+  };
+
+  // Auto-fullscreen when video modal opens
+  useEffect(() => {
+    if (selectedVideo && videoModalRef.current) {
+      // Small delay to ensure modal is rendered
+      const timer = setTimeout(() => {
+        if (videoModalRef.current) {
+          // Try to enter fullscreen
+          if (videoModalRef.current.requestFullscreen) {
+            videoModalRef.current.requestFullscreen().catch(console.error);
+          } else if ((videoModalRef.current as any).mozRequestFullScreen) {
+            (videoModalRef.current as any).mozRequestFullScreen().catch(console.error);
+          } else if ((videoModalRef.current as any).webkitRequestFullscreen) {
+            (videoModalRef.current as any).webkitRequestFullscreen().catch(console.error);
+          } else if ((videoModalRef.current as any).msRequestFullscreen) {
+            (videoModalRef.current as any).msRequestFullscreen().catch(console.error);
+          }
+        }
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [selectedVideo]);
+
+  const cityExperiences = [
+    {
+      id: 1,
+      name: "Netarhat",
+      subtitle: "Queen of Chotanagpur",
+      description: "Lose yourself in breathtaking landscapes of the misty hills of Netarhat, the 'Queen of Chotanagpur'. Experience stunning sunrises and sunsets in this pristine hill station surrounded by dense forests and cool climate.",
+      videoUrl: "https://www.youtube.com/embed/aAYUoBpaXT0",
+      gradient: "linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a90e2 100%)",
+      image: "https://i.pinimg.com/736x/a1/13/67/a11367818e26a6ba5799d37077d2c18a.jpg",
+      icon: "🏔️"
+    },
+    {
+      id: 2,
+      name: "Chandil Dam",
+      subtitle: "Serene Water Paradise",
+      description: "A magnificent water reservoir surrounded by rolling hills and lush greenery, offering breathtaking views and peaceful boat rides across crystal-clear waters in one of Jharkhand's most scenic locations.",
+      videoUrl: "",
+      gradient: "linear-gradient(135deg, #0f4c75 0%, #3282b8 50%, #bbe1fa 100%)",
+      image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0b/4e/2f/6c/chandil-dam.jpg?w=1400&h=1400&s=1",
+      icon: "🌊"
+    },
+    {
+      id: 3,
+      name: "Kiriburu",
+      subtitle: "Mining Heritage Hub",
+      description: "Explore the perfect blend of industrial heritage and natural beauty, where ancient mining traditions meet stunning mountain landscapes and vibrant tribal culture in the heart of Jharkhand's iron ore region.",
+      videoUrl: "",
+      gradient: "linear-gradient(135deg, #2d5016 0%, #3e6b1f 50%, #7cb342 100%)",
+      image: "https://www.holidify.com/images/cmsuploads/compressed/shutterstock_1058881863_20200306174633_20200306174702.jpg",
+      icon: "⛏️"
+    },
+    {
+      id: 4,
+      name: "Parasnath",
+      subtitle: "Highest Peak of Jharkhand",
+      description: "Standing tall as Jharkhand's highest peak, Parasnath offers spiritual tranquility with its sacred Jain temples and panoramic views. Journey through this significant center for Jainism and witness majestic mountain vistas.",
+      videoUrl: "",
+      gradient: "linear-gradient(135deg, #8b4513 0%, #cd853f 50%, #daa520 100%)",
+      image: "https://www.trawell.in/admin/images/upload/895589314Parasnath_Hills_Main.jpg",
+      icon: "⛰️"
+    },
+    {
+      id: 5,
+      name: "Getalsud Dam",
+      subtitle: "Engineering Marvel",
+      description: "Witness the grandeur of modern engineering amidst natural beauty, where the massive dam structure creates perfect harmony between human achievement and nature's splendor in this breathtaking water conservation project.",
+      videoUrl: "",
+      gradient: "linear-gradient(135deg, #483d8b 0%, #6a5acd 50%, #9370db 100%)",
+      image: "https://www.etvbharat.com/h-upload/2022/08/01/1329x747_431855-getalsud-dam-1.webp",
+      icon: "🏗️"
+    }
+  ];
+
   const arExperiences = [
     {
       id: 1,
@@ -81,6 +178,107 @@ const ARExperience: React.FC = () => {
 
       {/* Main Content */}
       <div className="container mx-auto px-4 py-12">
+        {/* Immersive City Experience Section */}
+        <div className="mb-20 relative">
+          {/* City Slider */}
+          <div className="relative h-screen overflow-hidden">
+            <div 
+              className="flex transition-transform duration-700 ease-in-out h-full"
+              style={{ transform: `translateX(-${currentCityIndex * 100}%)` }}
+            >
+              {cityExperiences.map((city, index) => (
+                <div 
+                  key={city.id}
+                  className="w-full h-full flex-shrink-0 relative"
+                  style={{
+                    background: city.id === 1 
+                      ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/netarhat-bg.jpg')`
+                      : `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), ${city.gradient}`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                >
+                  {/* Hero Content */}
+                  <div className="h-full flex items-center justify-between px-16">
+                    {/* Left Content */}
+                    <div className="text-white max-w-2xl">
+                      <div className="mb-6">
+                        <h1 className="text-6xl font-light mb-2 text-white">Virtual Jharkhand</h1>
+                        <p className="text-xl opacity-90">An Immersive 360° Journey</p>
+                      </div>
+                      
+                      <div className="mb-8">
+                        <h2 className="text-7xl font-bold mb-4">{city.name}</h2>
+                        <p className="text-lg leading-relaxed max-w-lg opacity-95">
+                          {city.description}
+                        </p>
+                      </div>
+
+                      <button 
+                        onClick={() => city.videoUrl && openVideoFullscreen(city.videoUrl)}
+                        className="group inline-flex items-center gap-3 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-emerald-500/25"
+                      >
+                        <div className="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center">
+                          <div className="w-0 h-0 border-l-[6px] border-l-white border-y-[3px] border-y-transparent ml-0.5"></div>
+                        </div>
+                        Experience VR
+                      </button>
+                    </div>
+
+                    {/* Right Content - VR Preview */}
+                    <div className="relative">
+                      <div 
+                        className="w-96 h-64 bg-black/20 backdrop-blur-sm rounded-3xl border border-white/20 overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 cursor-pointer hover:scale-105"
+                        onClick={() => city.videoUrl && openVideoFullscreen(city.videoUrl)}
+                      >
+                        {/* Background Image */}
+                        <div 
+                          className="absolute inset-0 bg-cover bg-center"
+                          style={{
+                            backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('${city.image}')`
+                          }}
+                        />
+                        
+                        <div className="absolute inset-4 bg-gradient-to-br from-white/10 to-transparent rounded-2xl">
+                          <div className="p-6 h-full flex flex-col justify-between relative z-10">
+                            <div className="text-white text-right">
+                              <div className="text-3xl mb-2">{city.icon}</div>
+                            </div>
+                            <div className="text-white">
+                              <h3 className="text-2xl font-bold">{city.name}</h3>
+                              <p className="text-sm opacity-75">{city.subtitle}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Navigation Arrows */}
+            <div className="absolute bottom-12 right-16 flex gap-4 z-10">
+              <button 
+                onClick={prevCity}
+                className="w-12 h-12 bg-black/30 backdrop-blur-sm border border-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors duration-300"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button 
+                onClick={nextCity}
+                className="w-12 h-12 bg-black/30 backdrop-blur-sm border border-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors duration-300"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* AR Experiences */}
         <div className="mb-20">
           <div className="text-center mb-12">
@@ -200,6 +398,31 @@ const ARExperience: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Video Modal */}
+      {selectedVideo && (
+        <div 
+          ref={videoModalRef}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black"
+        >
+          <div className="relative w-full h-full">
+            <button
+              onClick={() => setSelectedVideo(null)}
+              className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-10 bg-black/50 rounded-full p-2"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <iframe
+              ref={iframeRef}
+              src={`${selectedVideo}?autoplay=1&controls=1&modestbranding=1&rel=0`}
+              className="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              title="City Experience Video"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
