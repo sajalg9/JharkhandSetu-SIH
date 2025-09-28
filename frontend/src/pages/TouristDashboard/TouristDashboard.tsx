@@ -12,7 +12,6 @@
   import Wishlist from '../TouristDashboard/WishList';
   import Bookings from '../TouristDashboard/Bookings';
   import Reviews from '../TouristDashboard/Reviews';
-  import Wallet from '../TouristDashboard/Wallet';
   import Profile from '../TouristDashboard/Profile';
   import Settings from '../TouristDashboard/Settings';
 
@@ -142,7 +141,6 @@
                   <Route path="wishlist" element={<Wishlist />} />
                   <Route path="bookings" element={<Bookings />} />
                   <Route path="reviews" element={<Reviews />} />
-                  <Route path="wallet" element={<Wallet />} />
                   <Route path="profile" element={<Profile />} />
                   <Route path="settings" element={<Settings />} />
                   {/* Catch all - redirect to dashboard */}
