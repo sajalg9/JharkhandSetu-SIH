@@ -115,6 +115,7 @@ const ARExperience: React.FC = () => {
                 webARUrl="https://mywebar.com/p/Project_3_z7lr8wif3d"
                 title="Fort Experience"
                 description="Discover historic forts in AR"
+                thumbnail="/fort-qr.png"
                 className="border-2 border-secondary/20 shadow-lg hover:shadow-xl transition-all duration-300"
               />
             </div>
