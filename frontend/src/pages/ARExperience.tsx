@@ -67,7 +67,7 @@ const ARExperience: React.FC = () => {
       description: "A magnificent water reservoir surrounded by rolling hills and lush greenery, offering breathtaking views and peaceful boat rides across crystal-clear waters in one of Jharkhand's most scenic locations.",
       videoUrl: "https://www.youtube.com/embed/81LD2PJrBmc",
       gradient: "linear-gradient(135deg, #0f4c75 0%, #3282b8 50%, #bbe1fa 100%)",
-      image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0b/4e/2f/6c/chandil-dam.jpg?w=1400&h=1400&s=1",
+      image: "/chandil-thumb.webp",
       icon: ""
     },
     {
@@ -97,7 +97,7 @@ const ARExperience: React.FC = () => {
       description: "Witness the grandeur of modern engineering amidst natural beauty, where the massive dam structure creates perfect harmony between human achievement and nature's splendor in this breathtaking water conservation project.",
       videoUrl: "https://www.youtube.com/embed/6NJJMH2k9LE",
       gradient: "linear-gradient(135deg, #483d8b 0%, #6a5acd 50%, #9370db 100%)",
-      image: "https://www.etvbharat.com/h-upload/2022/08/01/1329x747_431855-getalsud-dam-1.webp",
+      image: "/getalsud-thumb.webp",
       icon: ""
     }
   ];
@@ -189,17 +189,22 @@ const ARExperience: React.FC = () => {
               {cityExperiences.map((city, index) => (
                 <div 
                   key={city.id}
-                  className="w-full h-full flex-shrink-0 relative"
+                  className="w-full h-full flex-shrink-0 relative bg-cover bg-center bg-no-repeat"
                   style={{
-                    background: city.id === 1 
+                    backgroundImage: city.id === 1 
                       ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/netarhat-bg.jpg')`
+                      : city.id === 2
+                      ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/chandil-bg.jpg')`
                       : city.id === 3
                       ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/kiriburu-bg.jpg')`
                       : city.id === 4
                       ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('/parasnath-bg.jpg')`
+                      : city.id === 5
+                      ? `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('/getalsud-bg.jpg')`
                       : `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), ${city.gradient}`,
                     backgroundSize: 'cover',
-                    backgroundPosition: 'center'
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
                   }}
                 >
                   {/* Hero Content */}
