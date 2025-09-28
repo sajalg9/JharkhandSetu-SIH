@@ -15,13 +15,14 @@ interface TripPlannerFormProps {
 }
 
 const TripPlannerForm: React.FC<TripPlannerFormProps> = ({ onSubmit, isLoading = false }) => {
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<TripPreferences>({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<TripPreferences & { budgetRange: [number, number] }>({
     defaultValues: {
       destination: '',
       startDate: '',
       endDate: '',
       duration: 3,
       budget: { min: 10000, max: 50000, currency: 'INR' },
+      budgetRange: [10000, 50000],   // ✅ Added here
       groupSize: 2,
       groupType: 'couple',
       travelStyle: 'cultural',
@@ -97,6 +98,7 @@ const TripPlannerForm: React.FC<TripPlannerFormProps> = ({ onSubmit, isLoading =
         currency: 'INR'
       }
     };
+    delete (formattedData as any).budgetRange; // ✅ remove temp field before submit
     onSubmit(formattedData);
   };
 
@@ -192,7 +194,7 @@ const TripPlannerForm: React.FC<TripPlannerFormProps> = ({ onSubmit, isLoading =
               max={200000}
               min={5000}
               step={5000}
-              onValueChange={(value) => setValue('budgetRange', value)}
+              onValueChange={(value) => setValue('budgetRange', value as [number, number])}
               className="w-full"
             />
             <div className="flex justify-between text-sm text-gray-500 mt-2">
@@ -202,7 +204,7 @@ const TripPlannerForm: React.FC<TripPlannerFormProps> = ({ onSubmit, isLoading =
           </div>
           <div className="bg-green-50 p-2 rounded text-center">
             <span className="text-green-800 font-medium">
-              Selected: ₹{(watchedValues as any).budgetRange?.[0]?.toLocaleString() || '10,000'} - ₹{(watchedValues as any).budgetRange?.[1]?.toLocaleString() || '50,000'}
+              Selected: ₹{watchedValues.budgetRange?.[0]?.toLocaleString() || '10,000'} - ₹{watchedValues.budgetRange?.[1]?.toLocaleString() || '50,000'}
             </span>
           </div>
         </div>
