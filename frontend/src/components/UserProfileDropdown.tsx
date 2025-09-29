@@ -157,14 +157,6 @@ export default function UserProfileDropdown() {
                   <RoleIcon className="h-3 w-3 mr-1.5" />
                   {roleLabel}
                 </div>
-                {currentUser.role === 'guide' && currentUser.profile?.rating && (
-                  <div className="flex items-center mt-1">
-                    <Star className="h-3 w-3 text-yellow-500 fill-current" />
-                    <span className="text-xs text-gray-600 ml-1">
-                      {currentUser.profile.rating.toFixed(1)} ({currentUser.profile.totalReviews || 0} reviews)
-                    </span>
-                  </div>
-                )}
               </div>
             </div>
           </div>
@@ -210,7 +202,7 @@ export default function UserProfileDropdown() {
             </Link>
 
             <Link
-              to="/settings"
+              to="/TouristDashboard/settings"
               onClick={() => setIsOpen(false)}
               className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
             >

@@ -89,7 +89,7 @@ const GuideDashboardMain: React.FC<GuideDashboardMainProps> = ({ userData }) => 
         <div className="flex flex-wrap gap-4 text-sm">
           <div className="flex items-center">
             <CheckCircle className="w-4 h-4 mr-2" />
-            {userData.isVerified ? 'Verified Guide' : 'Pending Verification'}
+                        {userData.isVerified ? 'Verified Guide' : 'Pending Verification'}
           </div>
           <div className="flex items-center">
             <Star className="w-4 h-4 mr-2" />

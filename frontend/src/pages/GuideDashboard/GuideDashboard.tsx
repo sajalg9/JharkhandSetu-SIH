@@ -8,7 +8,6 @@
     // Import other guide components (these would be separate files)
     import GuideProfile from '../GuideDashboard/GuideProfile';
     import GuideVerification from '../GuideDashboard/GuideVerification';
-    import GuideReviews from '../GuideDashboard/GuideReviews';
     import GuideBookings from '../GuideDashboard/GuideBookings';
     import GuidePayments from '../GuideDashboard/GuidePayments.tsx';
     import GuideTourHistory from '../GuideDashboard/GuideToursHistory.tsx';
@@ -176,7 +175,6 @@
                     <Route path="dashboard" element={<GuideDashboardMain userData={userData} />} />
                     <Route path="profile" element={<GuideProfile userData={userData} />} />
                     <Route path="verification" element={<GuideVerification />} />
-                    <Route path="reviews" element={<GuideReviews />} />
                     <Route path="bookings" element={<GuideBookings />} />
                     <Route path="payments" element={<GuidePayments />} />
                     

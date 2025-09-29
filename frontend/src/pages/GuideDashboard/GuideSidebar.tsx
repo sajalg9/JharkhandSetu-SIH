@@ -72,7 +72,6 @@ const GuideSidebar: React.FC<GuideSidebarProps> = ({
     { icon: Home, label: 'Dashboard', route: 'dashboard', path: '/GuideDashboard/dashboard' },
     { icon: User, label: 'Profile', route: 'profile', path: '/GuideDashboard/profile' },
     { icon: ShieldCheck, label: 'Verification', route: 'verification', path: '/GuideDashboard/verification' },
-    { icon: Star, label: 'Reviews & Ratings', route: 'reviews', path: '/GuideDashboard/reviews' },
     { icon: Calendar, label: 'Bookings', route: 'bookings', path: '/GuideDashboard/bookings' },
     { icon: CreditCard, label: 'Payments', route: 'payments', path: '/GuideDashboard/payments' },
     { icon: History, label: 'Tour History', route: 'history', path: '/GuideDashboard/history' },
