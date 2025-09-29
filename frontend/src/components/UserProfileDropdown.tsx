@@ -55,11 +55,21 @@ export default function UserProfileDropdown() {
 
   const handleLogout = async () => {
     try {
-      await logout();
+      console.log('🚪 Logout clicked from dropdown...');
+      
+      const result = await logout();
       setIsOpen(false);
-      navigate('/');
+      
+      console.log('✅ Logout successful, navigating to home...');
+      
+      // Navigate using the redirect from logout
+      if (result?.redirect) {
+        navigate(result.redirect);
+      } else {
+        navigate('/');
+      }
     } catch (error) {
-      console.error('Logout failed:', error);
+      console.error('❌ Logout failed:', error);
     }
   };
 

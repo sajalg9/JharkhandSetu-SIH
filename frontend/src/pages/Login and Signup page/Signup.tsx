@@ -74,27 +74,41 @@ const Signup = () => {
         }
       }
 
-      const { role } = await signup(data.username, data.email, data.password, data.role);
+      console.log('🔄 Submitting signup form with role:', data.role);
+      
+      // Adjust result type to allow optional redirect property
+      const result: { role: "tourist" | "guide" | "admin"; redirect?: string } = await signup(data.username, data.email, data.password, data.role);
+      
+      console.log('✅ Signup result:', result);
+      
       toast({
         title: 'Success!',
         description: 'Your account has been created and you are now logged in.',
       });
       
-      // Navigate to role-based dashboard
-      switch (role) {
-        case 'tourist':
-          navigate('/tourist-dashboard');
-          break;
-        case 'guide':
-          navigate('/guide-dashboard');
-          break;
-        case 'admin':
-          navigate('/admin-dashboard');
-          break;
-        default:
-          navigate('/');
+      // Navigate using the redirect URL from AuthContext
+      if (result.redirect) {
+        console.log('🚀 Navigating to:', result.redirect);
+        navigate(result.redirect);
+      } else {
+        // Fallback navigation
+        console.log('⚠️ No redirect provided, using fallback navigation for role:', result.role);
+        switch (result.role) {
+          case 'tourist':
+            navigate('/tourist-dashboard');
+            break;
+          case 'guide':
+            navigate('/guide-dashboard');
+            break;
+          case 'admin':
+            navigate('/admin-dashboard');
+            break;
+          default:
+            navigate('/');
+        }
       }
     } catch (error: any) {
+      console.error('❌ Signup error:', error);
       toast({
         title: 'Error',
         description: error.message || 'Failed to create account. Please try again.',
@@ -120,14 +134,19 @@ const Signup = () => {
         }
       }
       
-      const { role } = await signInWithGoogle(selectedRole);
+      console.log('🔄 Starting Google sign-in with role:', selectedRole);
+      
+      const result = await signInWithGoogle(selectedRole);
+      
+      console.log('✅ Google sign-in result:', result);
+      
       toast({
         title: 'Success!',
         description: 'Your account has been created with Google and you are now logged in.',
       });
       
-      // Navigate to role-based dashboard
-      switch (role) {
+      // Navigate to role-based dashboard using getDashboardRoute
+      switch (result?.role) {
         case 'tourist':
           navigate('/tourist-dashboard');
           break;
@@ -141,6 +160,7 @@ const Signup = () => {
           navigate('/');
       }
     } catch (error: any) {
+      console.error('❌ Google sign-in error:', error);
       toast({
         title: 'Error',
         description: error.message || 'Failed to create account with Google. Please try again.',

@@ -34,12 +34,12 @@ interface User {
 interface AuthContextType {
   currentUser: User | null;
   loading: boolean;
-  signin: (email: string, password: string) => Promise<{ role: 'tourist' | 'guide' | 'admin' }>;
-  signup: (username: string, email: string, password: string, role?: string) => Promise<{ role: 'tourist' | 'guide' | 'admin' }>;
+  signin: (email: string, password: string) => Promise<{ role: 'tourist' | 'guide' | 'admin'; redirect: string; user: User }>;
+  signup: (username: string, email: string, password: string, role?: string) => Promise<{ role: 'tourist' | 'guide' | 'admin'; redirect: string; user: User }>;
   signInWithGoogle: (role?: string) => Promise<{ role: 'tourist' | 'guide' | 'admin' }>;
-  logout: () => Promise<void>;
+  logout: () => Promise<{ redirect: string }>;
   updateUser: (userData: Partial<User>) => void;
-  getDashboardRoute: () => string;
+  getDashboardRoute: (role?: string) => string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -112,12 +112,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const signin = async (email: string, password: string) => {
     try {
+      console.log('🔄 Starting signin process...', { email });
+      
       const response = await axios.post('/api/auth/signin', {
         email,
         password,
       });
 
+      console.log('📡 Raw backend response:', response.data);
+
       if (response.data.success) {
+        console.log('🔍 Backend response details:');
+        console.log('- _id:', response.data._id);
+        console.log('- username:', response.data.username);
+        console.log('- email:', response.data.email);
+        console.log('- role (RAW):', response.data.role);
+        console.log('- role type:', typeof response.data.role);
+        console.log('- Full response.data:', JSON.stringify(response.data, null, 2));
+        
         const userData: User = {
           _id: response.data._id,
           username: response.data.username,
@@ -130,16 +142,41 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         };
         setCurrentUser(userData);
         localStorage.setItem('user', JSON.stringify(userData));
-        return { role: userData.role };
+        
+        console.log('✅ Signin successful!', userData);
+        console.log('🎯 User role after mapping:', userData.role);
+        console.log('🎯 Role type after mapping:', typeof userData.role);
+        
+        // Get the correct dashboard route based on user role
+        const dashboardRoute = getDashboardRoute(userData.role);
+        console.log('🚀 getDashboardRoute input:', userData.role);
+        console.log('🚀 getDashboardRoute output:', dashboardRoute);
+        
+        // Additional validation
+        if (userData.role === 'guide') {
+          console.log('✅ Role check: User IS a guide');
+        } else {
+          console.log('❌ Role check: User is NOT a guide, role is:', userData.role);
+        }
+        
+        return { 
+          role: userData.role,
+          redirect: dashboardRoute,
+          user: userData 
+        };
       }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Login failed';
+      console.error('❌ Signin error:', errorMessage);
+      console.error('❌ Full error:', error);
       throw new Error(errorMessage);
     }
   };
 
   const signup = async (username: string, email: string, password: string, role: string = 'tourist') => {
     try {
+      console.log('🔄 Starting signup process...', { username, email, role });
+      
       const response = await axios.post('/api/auth/signup', {
         username,
         email,
@@ -160,10 +197,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         };
         setCurrentUser(userData);
         localStorage.setItem('user', JSON.stringify(userData));
-        return { role: userData.role };
+        
+        console.log('✅ Signup successful!', userData);
+        console.log('🎯 User role:', userData.role);
+        
+        // Get the correct dashboard route based on user role
+        const dashboardRoute = getDashboardRoute(userData.role);
+        console.log('🚀 Should redirect to:', dashboardRoute);
+        
+        return { 
+          role: userData.role,
+          redirect: dashboardRoute,
+          user: userData 
+        };
       }
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Signup failed';
+      console.error('❌ Signup error:', errorMessage);
       throw new Error(errorMessage);
     }
   };
@@ -188,13 +238,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = async () => {
     try {
+      console.log('🔄 Starting logout process...');
+      
+      // Sign out from backend
       await axios.get('/api/auth/signout');
-      await firebaseAuthService.signOut(); // Sign out from Firebase too
+      
+      // Sign out from Firebase
+      await firebaseAuthService.signOut();
+      
+      console.log('✅ Successfully signed out from backend and Firebase');
     } catch (error) {
-      console.error('Error during signout:', error);
+      console.error('❌ Error during signout:', error);
+      // Continue with cleanup even if backend/firebase logout fails
     } finally {
+      // Clear all local state and storage
       setCurrentUser(null);
       localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      
+      // Clear axios authorization header
+      delete axios.defaults.headers.common['Authorization'];
+      
+      console.log('🧹 Cleaned up local storage and state');
+      console.log('🚀 Redirecting to home page...');
+      
+      // Return redirect URL for home page
+      return { redirect: '/' };
     }
   };
 
@@ -206,8 +275,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const getDashboardRoute = (): string => {
-    switch (currentUser?.role) {
+  const getDashboardRoute = (role?: string): string => {
+    const userRole = role || currentUser?.role;
+    switch (userRole) {
       case 'guide':
         return '/guide-dashboard';
       case 'admin':

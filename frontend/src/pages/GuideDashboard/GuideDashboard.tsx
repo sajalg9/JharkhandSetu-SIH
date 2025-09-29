@@ -2,6 +2,7 @@
     import { Routes, Route, Navigate } from 'react-router-dom';
     import { Button } from '@/components/ui/button';
     import { Menu } from 'lucide-react';
+    import DashboardHeader from '@/components/DashboardHeader';
     import GuideSidebar from './GuideSidebar';
     import GuideDashboardMain from '../GuideDashboard/GuideDashboardMain';
     // Import other guide components (these would be separate files)
@@ -79,6 +80,13 @@
           />
 
           <div className="flex flex-col flex-1 lg:ml-0">
+            {/* Desktop Header - Always visible */}
+            <DashboardHeader 
+              title="Guide Dashboard"
+              userName={displayName}
+              userRole="guide"
+            />
+
             {/* Mobile Header */}
             <header className="lg:hidden bg-white shadow-sm border-b px-4 py-3 flex items-center justify-between">
               <Button

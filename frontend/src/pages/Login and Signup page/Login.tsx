@@ -37,27 +37,41 @@ const Login = () => {
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      const { role } = await signin(data.email, data.password);
+      console.log('🔄 Starting login process...', { email: data.email });
+      
+      const result = await signin(data.email, data.password);
+      
+      console.log('✅ Login result received in component:', result);
+      console.log('🔍 Result details:');
+      console.log('- result.role:', result?.role);
+      console.log('- result.redirect:', result?.redirect);
+      console.log('- result.user:', result?.user);
+      
       toast({
         title: 'Success!',
         description: 'You have been logged in successfully.',
       });
       
-      // Navigate to role-based dashboard
-      switch (role) {
-        case 'tourist':
-          navigate('/tourist-dashboard');
-          break;
-        case 'guide':
+      // Primary: Use redirect URL from AuthContext if available
+      if (result?.redirect) {
+        console.log('🚀 Using AuthContext redirect:', result.redirect);
+        navigate(result.redirect);
+      } else {
+        // Fallback: Direct role-based navigation as requested
+        console.log('⚠️ Using direct role-based navigation for role:', result?.role);
+        
+        // Role-based redirection logic as requested
+        if (result?.role === 'guide') {
+          console.log('✅ Role is guide, navigating to /guide-dashboard');
           navigate('/guide-dashboard');
-          break;
-        case 'admin':
-          navigate('/admin-dashboard');
-          break;
-        default:
-          navigate('/');
+        } else {
+          console.log('⚠️ Role is not guide (role:', result?.role, '), navigating to /tourist-dashboard');
+          // Default: tourist dashboard for all other roles
+          navigate('/tourist-dashboard');
+        }
       }
     } catch (error: any) {
+      console.error('❌ Login error:', error);
       toast({
         title: 'Error',
         description: error.message || 'Failed to login. Please try again.',
@@ -71,14 +85,19 @@ const Login = () => {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      const { role } = await signInWithGoogle();
+      console.log('🔄 Starting Google sign-in...');
+      
+      const result = await signInWithGoogle();
+      
+      console.log('✅ Google sign-in result:', result);
+      
       toast({
         title: 'Success!',
         description: 'You have been logged in with Google successfully.',
       });
       
-      // Navigate to role-based dashboard
-      switch (role) {
+      // Navigate to role-based dashboard using getDashboardRoute
+      switch (result?.role) {
         case 'tourist':
           navigate('/tourist-dashboard');
           break;
@@ -92,6 +111,7 @@ const Login = () => {
           navigate('/');
       }
     } catch (error: any) {
+      console.error('❌ Google sign-in error:', error);
       toast({
         title: 'Error',
         description: error.message || 'Failed to login with Google. Please try again.',

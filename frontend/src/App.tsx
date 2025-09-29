@@ -37,7 +37,7 @@ const AppRoutes = () => {
     phone: currentUser.profile.phone,
     bio: currentUser.profile.bio,
     location: currentUser.profile.location,
-    dateOfBirth: currentUser.profile.dateOfBirth,
+    dateOfBirth: currentUser.profile.dateOfBirth ? currentUser.profile.dateOfBirth.toString() : undefined,
     interests: currentUser.profile.interests,
   } : undefined;
 
@@ -48,7 +48,7 @@ const AppRoutes = () => {
     phone: currentUser.profile.phone,
     bio: currentUser.profile.bio,
     location: currentUser.profile.location,
-    dateOfBirth: currentUser.profile.dateOfBirth,
+    dateOfBirth: currentUser.profile.dateOfBirth ? currentUser.profile.dateOfBirth.toString() : undefined,
     specializations: currentUser.profile.specializations || ['Cultural Tours', 'Adventure Tours', 'Wildlife Safari'],
     languages: currentUser.profile.languages || ['Hindi', 'English', 'Odia'],
     rating: currentUser.profile.rating || 4.8,
@@ -70,7 +70,8 @@ const AppRoutes = () => {
           <TouristDashboard 
             username={currentUser?.username}
             email={currentUser?.email}
-            
+            userProfile={safeTouristProfile}
+            userId={currentUser?._id}
           />
         } 
       />
@@ -82,7 +83,8 @@ const AppRoutes = () => {
           <TouristDashboard 
             username={currentUser?.username}
             email={currentUser?.email}
-            
+            userProfile={safeTouristProfile}
+            userId={currentUser?._id}
           />
         } 
       />
@@ -94,7 +96,8 @@ const AppRoutes = () => {
           <GuideDashboard 
             username={currentUser?.username}
             email={currentUser?.email}
-            
+            userProfile={safeGuideProfile}
+            userId={currentUser?._id}
             isVerified={currentUser?.isVerified || false}
           />
         } 
@@ -107,7 +110,8 @@ const AppRoutes = () => {
           <GuideDashboard 
             username={currentUser?.username}
             email={currentUser?.email}
-            
+            userProfile={safeGuideProfile}
+            userId={currentUser?._id}
             isVerified={currentUser?.isVerified || false}
           />
         } 
