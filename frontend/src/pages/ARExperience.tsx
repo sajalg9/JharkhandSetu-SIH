@@ -337,6 +337,7 @@ const ARExperience: React.FC = () => {
                 webARUrl="https://mywebar.com/p/Project_4_z185hlcwx"
                 title="Waterfall Experience"
                 description="Experience waterfalls in AR"
+                thumbnail="/waterfall-qr.png"
                 className="border-2 border-tertiary/20 shadow-lg hover:shadow-xl transition-all duration-300"
               />
             </div>
