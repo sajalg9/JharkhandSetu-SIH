@@ -13,6 +13,7 @@ import {
   Home,
   User,
   Settings as SettingsIcon,
+  Wallet,
   X,
   LogOut,
   Mail,
@@ -79,6 +80,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     { icon: Heart, label: 'Wishlist', route: 'wishlist', path: '/TouristDashboard/wishlist' },
     { icon: Calendar, label: 'My Bookings', route: 'bookings', path: '/TouristDashboard/bookings' },
     { icon: Star, label: 'My Reviews', route: 'reviews', path: '/TouristDashboard/reviews' },
+    { icon: Wallet, label: 'Wallet', route: 'wallet', path: '/TouristDashboard/wallet' },
     { icon: User, label: 'Profile', route: 'profile', path: '/TouristDashboard/profile' },
     { icon: SettingsIcon, label: 'Settings', route: 'settings', path: '/TouristDashboard/settings' }
   ];

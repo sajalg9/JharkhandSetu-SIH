@@ -3,17 +3,18 @@
   import { Button } from '@/components/ui/button';
   import { Menu } from 'lucide-react';
   import Sidebar from './Sidebar';
-  import Dashboard from '../TouristDashboard/Dashboard';
-  import ShareExperience from '../TouristDashboard/ShareExperience';
-  import PlanTrip from '../TouristDashboard/PlanTrip';
-  import FindGuide from '../TouristDashboard/FindGuide';
-  import ExploreNature from '../TouristDashboard/ExploreNature';
-  import MyPlaces from '../TouristDashboard/MyPlaces';
-  import Wishlist from '../TouristDashboard/WishList';
-  import Bookings from '../TouristDashboard/Bookings';
-  import Reviews from '../TouristDashboard/Reviews';
-  import Profile from '../TouristDashboard/Profile';
-  import Settings from '../TouristDashboard/Settings';
+  import Dashboard from './Dashboard';
+  import ShareExperience from './ShareExperience';
+  import PlanTrip from './PlanTrip';
+  import FindGuide from './FindGuide';
+  import ExploreNature from './ExploreNature';
+  import MyPlaces from './MyPlaces';
+  import Wishlist from './WishList';
+  import Bookings from './Bookings';
+  import Reviews from './Reviews';
+  import Wallet from './Wallet';
+  import Profile from './Profile';
+  import Settings from './Settings';
 
   // Interface for props received from App.tsx
   interface TouristDashboardProps {
@@ -141,6 +142,7 @@
                   <Route path="wishlist" element={<Wishlist />} />
                   <Route path="bookings" element={<Bookings />} />
                   <Route path="reviews" element={<Reviews />} />
+                  <Route path="wallet" element={<Wallet />} />
                   <Route path="profile" element={<Profile />} />
                   <Route path="settings" element={<Settings />} />
                   {/* Catch all - redirect to dashboard */}
