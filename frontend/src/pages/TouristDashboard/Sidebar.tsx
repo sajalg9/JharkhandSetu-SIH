@@ -9,10 +9,10 @@ import {
   MapPin,
   Calendar,
   Star,
-  Heart,
   Home,
   User,
   Settings as SettingsIcon,
+  Wallet,
   X,
   LogOut,
   Mail,
@@ -76,9 +76,9 @@ const Sidebar: React.FC<SidebarProps> = ({
     { icon: Route, label: 'Find Guide', route: 'find-guide', path: '/TouristDashboard/find-guide' },
     { icon: TreePine, label: 'Explore Nature', route: 'explore-nature', path: '/TouristDashboard/explore-nature' },
     { icon: MapPin, label: 'My Places', route: 'my-places', path: '/TouristDashboard/my-places' },
-    { icon: Heart, label: 'Wishlist', route: 'wishlist', path: '/TouristDashboard/wishlist' },
     { icon: Calendar, label: 'My Bookings', route: 'bookings', path: '/TouristDashboard/bookings' },
     { icon: Star, label: 'My Reviews', route: 'reviews', path: '/TouristDashboard/reviews' },
+    { icon: Wallet, label: 'Wallet', route: 'wallet', path: '/TouristDashboard/wallet' },
     { icon: User, label: 'Profile', route: 'profile', path: '/TouristDashboard/profile' },
     { icon: SettingsIcon, label: 'Settings', route: 'settings', path: '/TouristDashboard/settings' }
   ];
