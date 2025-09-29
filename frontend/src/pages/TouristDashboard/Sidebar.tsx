@@ -128,7 +128,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}>
         
-        <div className="flex items-center justify-between p-4 border-b">
+  <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-xl font-semibold text-gray-800">Tourism App</h2>
           <Button
             variant="ghost"
@@ -140,9 +140,9 @@ const Sidebar: React.FC<SidebarProps> = ({
           </Button>
         </div>
         
-        <div className="flex flex-col h-full">
-          <nav className="flex-1 px-2 py-4 overflow-y-auto">
-            <div className="space-y-1">
+        <div className="h-full">
+          <nav className="h-full px-0 py-4 overflow-y-auto flex flex-col justify-between">
+            <div className="space-y-1 flex-1">
               {sidebarItems.map((item, index) => {
                 const IconComponent = item.icon;
                 const isActive = location.pathname === item.path || 
@@ -150,7 +150,6 @@ const Sidebar: React.FC<SidebarProps> = ({
                                 (location.pathname === '/TouristDashboard' || 
                                  location.pathname === '/TouristDashboard/' ||
                                  location.pathname === '/'));
-                
                 return (
                   <button
                     key={index}
@@ -168,86 +167,6 @@ const Sidebar: React.FC<SidebarProps> = ({
               })}
             </div>
           </nav>
-
-          {/* Enhanced Profile Section with Real User Data */}
-          <div className="p-4 border-t bg-gray-50">
-            {/* User Avatar and Basic Info */}
-            <div className="flex items-center mb-4">
-              <div className="flex-shrink-0">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
-                  {userData.profile?.avatar ? (
-                    <img 
-                      src={userData.profile.avatar} 
-                      alt="Profile" 
-                      className="w-12 h-12 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-sm">{getUserInitials()}</span>
-                  )}
-                </div>
-              </div>
-              <div className="ml-3 flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
-                  {getDisplayName()}
-                </p>
-                <p className="text-xs text-gray-500 truncate">
-                  @{userData.username || 'tourist_user'}
-                </p>
-              </div>
-            </div>
-
-            {/* User Details */}
-            <div className="space-y-2 mb-4 text-xs">
-              {userData.email && (
-                <div className="flex items-center text-gray-600">
-                  <Mail className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.email}</span>
-                </div>
-              )}
-              
-              {userData.profile?.phone && (
-                <div className="flex items-center text-gray-600">
-                  <Phone className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.profile.phone}</span>
-                </div>
-              )}
-              
-              {userData.profile?.location && (
-                <div className="flex items-center text-gray-600">
-                  <MapPinIcon className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.profile.location}</span>
-                </div>
-              )}
-
-              {userData.profile?.interests && userData.profile.interests.length > 0 && (
-                <div className="text-gray-600">
-                  <p className="font-medium">Interests:</p>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {userData.profile.interests.slice(0, 3).map((interest, index) => (
-                      <span key={index} className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs">
-                        {interest}
-                      </span>
-                    ))}
-                    {userData.profile.interests.length > 3 && (
-                      <span className="text-gray-500 text-xs">+{userData.profile.interests.length - 3} more</span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Debug Info - Shows data source */}
-            
-            {/* Logout Button */}
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-3 h-5 w-5" />
-              Logout
-            </Button>
-          </div>
         </div>
       </div>
     </>

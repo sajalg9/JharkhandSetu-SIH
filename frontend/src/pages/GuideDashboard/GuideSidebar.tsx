@@ -137,9 +137,9 @@ const GuideSidebar: React.FC<GuideSidebarProps> = ({
           </Button>
         </div>
         
-        <div className="flex flex-col h-full">
-          <nav className="flex-1 px-2 py-4 overflow-y-auto">
-            <div className="space-y-1">
+        <div className="h-full">
+          <nav className="h-full px-2 py-4 overflow-y-auto flex flex-col justify-between">
+            <div className="space-y-1 flex-1">
               {sidebarItems.map((item, index) => {
                 const IconComponent = item.icon;
                 const isActive = location.pathname === item.path || 
@@ -147,7 +147,6 @@ const GuideSidebar: React.FC<GuideSidebarProps> = ({
                                 (location.pathname === '/GuideDashboard' || 
                                  location.pathname === '/GuideDashboard/' ||
                                  location.pathname === '/'));
-                
                 return (
                   <button
                     key={index}
@@ -165,123 +164,6 @@ const GuideSidebar: React.FC<GuideSidebarProps> = ({
               })}
             </div>
           </nav>
-
-          {/* Enhanced Profile Section with Guide Data */}
-          <div className="p-4 border-t bg-gray-50">
-            {/* User Avatar and Basic Info */}
-            <div className="flex items-center mb-4">
-              <div className="flex-shrink-0">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-semibold">
-                  {userData.profile?.avatar ? (
-                    <img 
-                      src={userData.profile.avatar} 
-                      alt="Profile" 
-                      className="w-12 h-12 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-sm">{getUserInitials()}</span>
-                  )}
-                </div>
-              </div>
-              <div className="ml-3 flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
-                  {getDisplayName()}
-                </p>
-                <p className="text-xs text-gray-500 truncate">
-                  @{userData.username || 'guide_user'}
-                </p>
-                <div className="flex items-center mt-1">
-                  <Star className="h-3 w-3 text-yellow-400 fill-current" />
-                  <span className="text-xs text-gray-600 ml-1">
-                    {userData.profile?.rating?.toFixed(1) || '4.8'} ({userData.profile?.totalReviews || 23})
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Verification Badge */}
-            {userData.isVerified && (
-              <div className="mb-3">
-                <div className="flex items-center justify-center bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs">
-                  <ShieldCheck className="h-3 w-3 mr-1" />
-                  Verified Guide
-                </div>
-              </div>
-            )}
-
-            {/* Guide Details */}
-            <div className="space-y-2 mb-4 text-xs">
-              {userData.email && (
-                <div className="flex items-center text-gray-600">
-                  <Mail className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.email}</span>
-                </div>
-              )}
-              
-              {userData.profile?.phone && (
-                <div className="flex items-center text-gray-600">
-                  <Phone className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.profile.phone}</span>
-                </div>
-              )}
-              
-              {userData.profile?.location && (
-                <div className="flex items-center text-gray-600">
-                  <MapPinIcon className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.profile.location}</span>
-                </div>
-              )}
-
-              {userData.profile?.experience && (
-                <div className="flex items-center text-gray-600">
-                  <Award className="h-3 w-3 mr-2 flex-shrink-0" />
-                  <span className="truncate">{userData.profile.experience} years experience</span>
-                </div>
-              )}
-
-              {userData.profile?.specializations && userData.profile.specializations.length > 0 && (
-                <div className="text-gray-600">
-                  <p className="font-medium">Specializations:</p>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {userData.profile.specializations.slice(0, 2).map((spec, index) => (
-                      <span key={index} className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs">
-                        {spec}
-                      </span>
-                    ))}
-                    {userData.profile.specializations.length > 2 && (
-                      <span className="text-gray-500 text-xs">+{userData.profile.specializations.length - 2} more</span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {userData.profile?.languages && userData.profile.languages.length > 0 && (
-                <div className="text-gray-600">
-                  <p className="font-medium">Languages:</p>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {userData.profile.languages.slice(0, 3).map((lang, index) => (
-                      <span key={index} className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs">
-                        {lang}
-                      </span>
-                    ))}
-                    {userData.profile.languages.length > 3 && (
-                      <span className="text-gray-500 text-xs">+{userData.profile.languages.length - 3} more</span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Logout Button */}
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-3 h-5 w-5" />
-              Logout
-            </Button>
-          </div>
         </div>
       </div>
     </>
