@@ -69,7 +69,7 @@ const AdminDashboard = () => {
   const adminStats = [
     {
       title: 'Total Users',
-      value: '1,247',
+      value: '300',
       icon: Users,
       color: 'text-blue-600',
       bgColor: 'bg-blue-100',
@@ -77,7 +77,7 @@ const AdminDashboard = () => {
     },
     {
       title: 'Active Tours',
-      value: '89',
+      value: '57',
       icon: MapPin,
       color: 'text-green-600',
       bgColor: 'bg-green-100',
@@ -85,7 +85,7 @@ const AdminDashboard = () => {
     },
     {
       title: 'Verified Guides',
-      value: '156',
+      value: '30',
       icon: UserCheck,
       color: 'text-purple-600',
       bgColor: 'bg-purple-100',
@@ -93,7 +93,7 @@ const AdminDashboard = () => {
     },
     {
       title: 'Revenue',
-      value: '₹2.4L',
+      value: '₹70K',
       icon: TrendingUp,
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-100',
