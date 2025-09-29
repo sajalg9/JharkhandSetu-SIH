@@ -38,8 +38,8 @@ const GuideDashboardMain: React.FC<GuideDashboardMainProps> = ({ userData }) => 
   const dashboardStats = {
     totalBookings: 47,
     pendingBookings: 5,
-    totalEarnings: 3250.50,
-    monthlyEarnings: 680.00,
+    totalEarnings: 325000.50,
+    monthlyEarnings: 68000.00,
     activeClients: 23,
     averageRating: userData.profile?.rating || 4.8,
     totalReviews: userData.profile?.totalReviews || 42
@@ -120,7 +120,7 @@ const GuideDashboardMain: React.FC<GuideDashboardMainProps> = ({ userData }) => 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Monthly Earnings</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+{"\u20B9"}
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{"\u20B9"}{dashboardStats.monthlyEarnings}</div>
@@ -218,10 +218,7 @@ const GuideDashboardMain: React.FC<GuideDashboardMainProps> = ({ userData }) => 
                 <Users className="w-4 h-4 mr-2" />
                 View Client Messages
               </Button>
-              <Button className="w-full justify-start" variant="outline">
-                <DollarSign className="w-4 h-4 mr-2" />
-                Request Payout
-              </Button>
+              
               <Button className="w-full justify-start" variant="outline">
                 <Star className="w-4 h-4 mr-2" />
                 Respond to Reviews

@@ -187,31 +187,35 @@ export default function UserProfileDropdown() {
               </div>
             </Link>
 
-           
+            
+            {/* Only show My Bookings and Settings for non-admin users */}
+            {currentUser.role !== 'admin' && (
+              <>
+                <Link
+                  to="/TouristDashboard/bookings"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                >
+                  <Calendar className="h-4 w-4 mr-3 text-gray-400" />
+                  <div>
+                    <p className="font-medium">My Bookings</p>
+                    <p className="text-xs text-gray-500">View your travel history</p>
+                  </div>
+                </Link>
 
-            <Link
-              to="/TouristDashboard/bookings"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
-            >
-              <Calendar className="h-4 w-4 mr-3 text-gray-400" />
-              <div>
-                <p className="font-medium">My Bookings</p>
-                <p className="text-xs text-gray-500">View your travel history</p>
-              </div>
-            </Link>
-
-            <Link
-              to="/TouristDashboard/settings"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
-            >
-              <Settings className="h-4 w-4 mr-3 text-gray-400" />
-              <div>
-                <p className="font-medium">Settings</p>
-                <p className="text-xs text-gray-500">Privacy and account settings</p>
-              </div>
-            </Link>
+                <Link
+                  to="/TouristDashboard/settings"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                >
+                  <Settings className="h-4 w-4 mr-3 text-gray-400" />
+                  <div>
+                    <p className="font-medium">Settings</p>
+                    <p className="text-xs text-gray-500">Privacy and account settings</p>
+                  </div>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Account Status */}

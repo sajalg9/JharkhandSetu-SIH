@@ -25,7 +25,7 @@ const signupSchema = z.object({
   role: z.enum(['tourist', 'guide', 'admin'], {
     required_error: 'Please select a role',
   }),
-  adminCode: z.string().optional(),
+  adminCode: z.string().optional().transform(val => val ? val.trim().toUpperCase() : val),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -67,11 +67,23 @@ const Signup = () => {
     try {
       // Validate admin code if admin role is selected
       if (data.role === 'admin') {
-        const validAdminCodes = ['ADMIN_JHARKHAND_2024', 'SUPER_ADMIN_ACCESS', 'JHARKHAND_SETU_ADMIN'];
+        const validAdminCodes = [
+          'ADMIN_2024_JHARKHAND', 
+          'SUPER_ADMIN_ACCESS',
+          'JHARKHAND_SETU_ADMIN',
+          'ADMIN_MASTER_KEY_2024',
+          'SIH_ADMIN_2025'
+        ];
         
-        if (!data.adminCode || !validAdminCodes.includes(data.adminCode)) {
-          throw new Error('Invalid admin authorization code. Please contact system administrator.');
+        // Normalize the admin code (case-insensitive)
+        const normalizedCode = data.adminCode?.trim().toUpperCase();
+        const normalizedValidCodes = validAdminCodes.map(code => code.toUpperCase());
+        
+        if (!normalizedCode || !normalizedValidCodes.includes(normalizedCode)) {
+          throw new Error('Invalid admin authorization code. Please use a valid admin code.');
         }
+        
+        console.log('✅ Admin code validated successfully:', normalizedCode);
       }
 
       console.log('🔄 Submitting signup form with role:', data.role);
@@ -86,26 +98,21 @@ const Signup = () => {
         description: 'Your account has been created and you are now logged in.',
       });
       
-      // Navigate using the redirect URL from AuthContext
-      if (result.redirect) {
-        console.log('🚀 Navigating to:', result.redirect);
-        navigate(result.redirect);
-      } else {
-        // Fallback navigation
-        console.log('⚠️ No redirect provided, using fallback navigation for role:', result.role);
-        switch (result.role) {
-          case 'tourist':
-            navigate('/tourist-dashboard');
-            break;
-          case 'guide':
-            navigate('/guide-dashboard');
-            break;
-          case 'admin':
-            navigate('/admin-dashboard');
-            break;
-          default:
-            navigate('/');
-        }
+      // Navigate based on role
+      console.log('🚀 Navigating based on role:', result.role);
+      switch (result.role) {
+        case 'tourist':
+          navigate('/tourist-dashboard');
+          break;
+        case 'guide':
+          navigate('/guide-dashboard');
+          break;
+        case 'admin':
+          console.log('🔑 Admin account created successfully, redirecting to admin dashboard');
+          navigate('/admin-dashboard');
+          break;
+        default:
+          navigate('/');
       }
     } catch (error: any) {
       console.error('❌ Signup error:', error);
@@ -127,11 +134,23 @@ const Signup = () => {
       
       // Validate admin code for Google sign-in if admin role is selected
       if (selectedRole === 'admin') {
-        const validAdminCodes = ['ADMIN_JHARKHAND_2024', 'SUPER_ADMIN_ACCESS', 'JHARKHAND_SETU_ADMIN'];
+        const validAdminCodes = [
+          'ADMIN_2024_JHARKHAND', 
+          'SUPER_ADMIN_ACCESS',
+          'JHARKHAND_SETU_ADMIN',
+          'ADMIN_MASTER_KEY_2024',
+          'SIH_ADMIN_2025'
+        ];
         
-        if (!selectedAdminCode || !validAdminCodes.includes(selectedAdminCode)) {
-          throw new Error('Invalid admin authorization code. Please enter a valid code before using Google Sign-In.');
+        // Normalize the admin code (case-insensitive)
+        const normalizedCode = selectedAdminCode?.trim().toUpperCase();
+        const normalizedValidCodes = validAdminCodes.map(code => code.toUpperCase());
+        
+        if (!normalizedCode || !normalizedValidCodes.includes(normalizedCode)) {
+          throw new Error('Invalid admin authorization code. Please enter a valid admin code before using Google Sign-In.');
         }
+        
+        console.log('✅ Google sign-in admin code validated:', normalizedCode);
       }
       
       console.log('🔄 Starting Google sign-in with role:', selectedRole);
