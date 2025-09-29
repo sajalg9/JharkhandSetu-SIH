@@ -150,10 +150,10 @@ const ARExperience: React.FC = () => {
               🚀 Next-Gen Tourism Technology
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white to-white/80 bg-clip-text">
-              AR Experience Center
+              AR / VR Experience Center
             </h1>
             <p className="text-xl md:text-2xl mb-10 max-w-4xl mx-auto leading-relaxed text-white/90">
-              Immerse yourself in Jharkhand's rich heritage through cutting-edge Augmented Reality technology. 
+              Immerse yourself in Jharkhand's rich heritage through cutting-edge Augmented and Virtual Reality technology. 
               View 3D models, explore cultural artifacts, and experience landmarks right in your space.
             </p>
             
@@ -161,7 +161,7 @@ const ARExperience: React.FC = () => {
             <div className="flex flex-wrap justify-center gap-8 text-base">
               <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
                 <Smartphone className="w-5 h-5" />
-                <span className="font-medium">Mobile AR Support</span>
+                <span className="font-medium">Mobile AR/VR Support</span>
               </div>
               <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
                 <Camera className="w-5 h-5" />
@@ -337,6 +337,7 @@ const ARExperience: React.FC = () => {
                 webARUrl="https://mywebar.com/p/Project_4_z185hlcwx"
                 title="Waterfall Experience"
                 description="Experience waterfalls in AR"
+                thumbnail="/waterfall-qr.png"
                 className="border-2 border-tertiary/20 shadow-lg hover:shadow-xl transition-all duration-300"
               />
             </div>
