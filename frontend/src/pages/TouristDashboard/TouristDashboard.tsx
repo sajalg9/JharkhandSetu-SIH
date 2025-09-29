@@ -3,8 +3,8 @@
   import { Button } from '@/components/ui/button';
   import { Menu } from 'lucide-react';
   import Sidebar from './Sidebar';
-  import Dashboard from './Dashboard';
   import ShareExperience from './ShareExperience';
+  import Dashboard from './Dashboard';
   import PlanTrip from './PlanTrip';
   import FindGuide from './FindGuide';
   import ExploreNature from './ExploreNature';
