@@ -30,8 +30,13 @@ import {
   Hotel,
   Mountain,
   UserCheck,
-  CheckCircle
+  CheckCircle,
+  Plus,
+  Wallet,
+  AlertCircle
 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Interface for booking data
 interface BookingBase {
@@ -99,6 +104,29 @@ const Bookings = () => {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [isEditingReview, setIsEditingReview] = useState(false);
   
+  // Add booking modal states
+  const [isAddBookingModalOpen, setIsAddBookingModalOpen] = useState(false);
+  const [bookingForm, setBookingForm] = useState({
+    type: 'accommodation' as 'accommodation' | 'activity' | 'guide',
+    name: '',
+    location: '',
+    price: '',
+    checkIn: '',
+    checkOut: '',
+    roomType: '',
+    guests: { adults: 1, children: 0 },
+    date: '',
+    timeSlot: '',
+    participants: 1,
+    service: '',
+    duration: '',
+    languages: [] as string[]
+  });
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const [showPaymentMessage, setShowPaymentMessage] = useState(false);
+  const [paymentPin, setPaymentPin] = useState('');
+  const [showPinError, setShowPinError] = useState(false);
+  
   // Mock reviews storage (in real app, this would come from backend)
   const [reviews, setReviews] = useState<Review[]>(() => {
     // Load reviews from localStorage on component mount
@@ -115,12 +143,14 @@ const Bookings = () => {
     ];
   });
 
-  // Mock data for different types of bookings
-  const mockBookings: {
+  // Bookings state management with localStorage
+  const [bookings, setBookings] = useState<{
     upcoming: Booking[];
     completed: Booking[];
     cancelled: Booking[];
-  } = {
+  }>(() => {
+    const savedBookings = localStorage.getItem('jharkhand-setu-bookings');
+    return savedBookings ? JSON.parse(savedBookings) : {
     upcoming: [
       {
         id: 'JH-H-12345',
@@ -218,7 +248,18 @@ const Bookings = () => {
         refundAmount: 4050
       }
     ]
-  };
+    };
+  });
+
+  // Wallet balance state (integrated with wallet component)
+  const [walletBalance, setWalletBalance] = useState(() => {
+    const savedWalletBalance = localStorage.getItem('jharkhand-setu-wallet-balance');
+    return savedWalletBalance ? JSON.parse(savedWalletBalance) : {
+      total: 100500.75,
+      matic: 125.50,
+      inr: 10250.75
+    };
+  });
 
   // Listen for localStorage changes to keep reviews in sync
   useEffect(() => {
@@ -572,17 +613,185 @@ const Bookings = () => {
   };
 
   const getTabCount = (tab: string) => {
-    return mockBookings[tab as keyof typeof mockBookings]?.length || 0;
+    return bookings[tab as keyof typeof bookings]?.length || 0;
+  };
+
+  // Save bookings to localStorage
+  const saveBookings = (newBookings: typeof bookings) => {
+    setBookings(newBookings);
+    localStorage.setItem('jharkhand-setu-bookings', JSON.stringify(newBookings));
+  };
+
+  // Save wallet balance to localStorage
+  const saveWalletBalance = (newBalance: typeof walletBalance) => {
+    setWalletBalance(newBalance);
+    localStorage.setItem('jharkhand-setu-wallet-balance', JSON.stringify(newBalance));
+  };
+
+  // Add new booking function
+  const addBooking = () => {
+    if (!bookingForm.name || !bookingForm.location || !bookingForm.price) return;
+
+    const price = parseFloat(bookingForm.price);
+    
+    // Check if user has sufficient balance
+    if (price > walletBalance.total) {
+      setPaymentMessage('Insufficient wallet balance! Please add funds to your wallet.');
+      setShowPaymentMessage(true);
+      setTimeout(() => setShowPaymentMessage(false), 5000);
+      return;
+    }
+
+    // Verify payment PIN
+    if (paymentPin !== '5500') {
+      setShowPinError(true);
+      setPaymentMessage('Invalid PIN! Please enter the correct payment PIN.');
+      setShowPaymentMessage(true);
+      setTimeout(() => {
+        setShowPaymentMessage(false);
+        setShowPinError(false);
+      }, 3000);
+      return;
+    }
+
+    // Generate booking ID
+    const bookingId = `JH-${bookingForm.type.charAt(0).toUpperCase()}-${Math.floor(Math.random() * 90000) + 10000}`;
+    
+    let newBooking: Booking;
+    
+    // Create booking based on type
+    if (bookingForm.type === 'accommodation') {
+      newBooking = {
+        id: bookingId,
+        type: 'accommodation',
+        image: '/placeholder.svg',
+        name: bookingForm.name,
+        location: bookingForm.location,
+        checkIn: bookingForm.checkIn,
+        checkOut: bookingForm.checkOut,
+        roomType: bookingForm.roomType || 'Standard Room',
+        guests: bookingForm.guests,
+        status: 'Confirmed',
+        price: price,
+        paymentStatus: 'Paid'
+      } as AccommodationBooking;
+    } else if (bookingForm.type === 'activity') {
+      newBooking = {
+        id: bookingId,
+        type: 'activity',
+        image: '/placeholder.svg',
+        name: bookingForm.name,
+        location: bookingForm.location,
+        date: bookingForm.date,
+        timeSlot: bookingForm.timeSlot || '9:00 AM - 5:00 PM',
+        participants: bookingForm.participants,
+        status: 'Confirmed',
+        price: price,
+        paymentStatus: 'Paid'
+      } as ActivityBooking;
+    } else {
+      newBooking = {
+        id: bookingId,
+        type: 'guide',
+        image: '/placeholder.svg',
+        name: bookingForm.name,
+        service: bookingForm.service || 'Local Guide Service',
+        location: bookingForm.location,
+        date: bookingForm.date,
+        duration: bookingForm.duration || 'Full Day',
+        languages: bookingForm.languages.length > 0 ? bookingForm.languages : ['English', 'Hindi'],
+        status: 'Confirmed',
+        price: price,
+        paymentStatus: 'Paid'
+      } as GuideBooking;
+    }
+
+    // Update bookings
+    const updatedBookings = {
+      ...bookings,
+      upcoming: [...bookings.upcoming, newBooking]
+    };
+    saveBookings(updatedBookings);
+
+    // Deduct money from wallet
+    const newWalletBalance = {
+      ...walletBalance,
+      total: walletBalance.total - price,
+      inr: Math.max(0, walletBalance.inr - (price * 0.9)),
+      matic: Math.max(0, walletBalance.matic - (price * 0.1))
+    };
+    saveWalletBalance(newWalletBalance);
+
+    // Show success message
+    setPaymentMessage(`Booking confirmed! ₹${price.toLocaleString()} has been deducted from your wallet.`);
+    setShowPaymentMessage(true);
+    setTimeout(() => setShowPaymentMessage(false), 5000);
+    
+    // Reset form and close modal
+    resetBookingForm();
+    setIsAddBookingModalOpen(false);
+  };
+
+  // Reset booking form
+  const resetBookingForm = () => {
+    setBookingForm({
+      type: 'accommodation',
+      name: '',
+      location: '',
+      price: '',
+      checkIn: '',
+      checkOut: '',
+      roomType: '',
+      guests: { adults: 1, children: 0 },
+      date: '',
+      timeSlot: '',
+      participants: 1,
+      service: '',
+      duration: '',
+      languages: []
+    });
+    setPaymentPin('');
+    setShowPinError(false);
+  };
+
+  // Move booking to completed (simulate payment completion)
+  const completeBooking = (bookingId: string) => {
+    const booking = bookings.upcoming.find(b => b.id === bookingId);
+    if (!booking) return;
+
+    const updatedBookings = {
+      ...bookings,
+      upcoming: bookings.upcoming.filter(b => b.id !== bookingId),
+      completed: [...bookings.completed, { ...booking, status: 'Completed' as const, canReview: true }]
+    };
+    saveBookings(updatedBookings);
   };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">My Bookings</h1>
-          <p className="text-gray-600 mt-2">Manage all your Jharkhand tourism bookings</p>
+        <div className="mb-6 flex justify-between items-start">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">My Bookings</h1>
+            <p className="text-gray-600 mt-2">Manage all your Jharkhand tourism bookings</p>
+          </div>
+          <Button 
+            onClick={() => setIsAddBookingModalOpen(true)}
+            className="bg-green-600 hover:bg-green-700"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add New Booking
+          </Button>
         </div>
+
+        {/* Success/Error Messages */}
+        {showSuccessMessage && (
+          <div className="mb-4 p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg flex items-center gap-2">
+            <CheckCircle className="h-5 w-5" />
+            <span>Review {isEditingReview ? 'updated' : 'submitted'} successfully!</span>
+          </div>
+        )}
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -604,8 +813,8 @@ const Bookings = () => {
           {/* Tab Content */}
           <TabsContent value="upcoming">
             <div className="space-y-4">
-              {mockBookings.upcoming.length > 0 ? (
-                mockBookings.upcoming.map(renderBookingCard)
+              {bookings.upcoming.length > 0 ? (
+                bookings.upcoming.map(renderBookingCard)
               ) : (
                 <Card className="text-center py-12">
                   <CardContent>
@@ -623,8 +832,8 @@ const Bookings = () => {
 
           <TabsContent value="completed">
             <div className="space-y-4">
-              {mockBookings.completed.length > 0 ? (
-                mockBookings.completed.map(renderBookingCard)
+              {bookings.completed.length > 0 ? (
+                bookings.completed.map(renderBookingCard)
               ) : (
                 <Card className="text-center py-12">
                   <CardContent>
@@ -639,8 +848,8 @@ const Bookings = () => {
 
           <TabsContent value="cancelled">
             <div className="space-y-4">
-              {mockBookings.cancelled.length > 0 ? (
-                mockBookings.cancelled.map(renderBookingCard)
+              {bookings.cancelled.length > 0 ? (
+                bookings.cancelled.map(renderBookingCard)
               ) : (
                 <Card className="text-center py-12">
                   <CardContent>
@@ -661,6 +870,250 @@ const Bookings = () => {
             Your review has been submitted successfully!
           </div>
         )}
+
+        {/* Add Booking Modal */}
+        <Dialog open={isAddBookingModalOpen} onOpenChange={setIsAddBookingModalOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Add New Booking</DialogTitle>
+              <DialogDescription>
+                Create a new booking and pay instantly with your wallet
+              </DialogDescription>
+            </DialogHeader>
+            
+            {showPaymentMessage && (
+              <div className={`p-3 rounded-lg border flex items-center gap-2 ${
+                paymentMessage.includes('Insufficient') || paymentMessage.includes('Error') 
+                  ? 'bg-red-50 border-red-200 text-red-700' 
+                  : 'bg-green-50 border-green-200 text-green-700'
+              }`}>
+                <AlertCircle className="h-4 w-4" />
+                <span className="text-sm">{paymentMessage}</span>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              {/* Booking Type */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Booking Type</label>
+                <Select 
+                  value={bookingForm.type} 
+                  onValueChange={(value: 'accommodation' | 'activity' | 'guide') => 
+                    setBookingForm({...bookingForm, type: value})
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select booking type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="accommodation">Accommodation</SelectItem>
+                    <SelectItem value="activity">Activity</SelectItem>
+                    <SelectItem value="guide">Guide Service</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Name */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  {bookingForm.type === 'accommodation' ? 'Hotel/Resort Name' : 
+                   bookingForm.type === 'activity' ? 'Activity Name' : 'Guide Name'}
+                </label>
+                <Input
+                  value={bookingForm.name}
+                  onChange={(e) => setBookingForm({...bookingForm, name: e.target.value})}
+                  placeholder={`Enter ${bookingForm.type === 'accommodation' ? 'hotel' : 
+                    bookingForm.type === 'activity' ? 'activity' : 'guide'} name`}
+                />
+              </div>
+
+              {/* Location */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Location</label>
+                <Input
+                  value={bookingForm.location}
+                  onChange={(e) => setBookingForm({...bookingForm, location: e.target.value})}
+                  placeholder="Enter location"
+                />
+              </div>
+
+              {/* Price */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Price (₹)</label>
+                <Input
+                  type="number"
+                  value={bookingForm.price}
+                  onChange={(e) => setBookingForm({...bookingForm, price: e.target.value})}
+                  placeholder="Enter price"
+                />
+              </div>
+
+              {/* Conditional Fields based on type */}
+              {bookingForm.type === 'accommodation' && (
+                <>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Check-in Date</label>
+                      <Input
+                        type="date"
+                        value={bookingForm.checkIn}
+                        onChange={(e) => setBookingForm({...bookingForm, checkIn: e.target.value})}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Check-out Date</label>
+                      <Input
+                        type="date"
+                        value={bookingForm.checkOut}
+                        onChange={(e) => setBookingForm({...bookingForm, checkOut: e.target.value})}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Adults</label>
+                      <Input
+                        type="number"
+                        min="1"
+                        value={bookingForm.guests.adults}
+                        onChange={(e) => setBookingForm({
+                          ...bookingForm, 
+                          guests: {...bookingForm.guests, adults: parseInt(e.target.value) || 1}
+                        })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Children</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        value={bookingForm.guests.children}
+                        onChange={(e) => setBookingForm({
+                          ...bookingForm, 
+                          guests: {...bookingForm.guests, children: parseInt(e.target.value) || 0}
+                        })}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {bookingForm.type === 'activity' && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Date</label>
+                    <Input
+                      type="date"
+                      value={bookingForm.date}
+                      onChange={(e) => setBookingForm({...bookingForm, date: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Participants</label>
+                    <Input
+                      type="number"
+                      min="1"
+                      value={bookingForm.participants}
+                      onChange={(e) => setBookingForm({...bookingForm, participants: parseInt(e.target.value) || 1})}
+                    />
+                  </div>
+                </>
+              )}
+
+              {bookingForm.type === 'guide' && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Service Date</label>
+                    <Input
+                      type="date"
+                      value={bookingForm.date}
+                      onChange={(e) => setBookingForm({...bookingForm, date: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Service Type</label>
+                    <Input
+                      value={bookingForm.service}
+                      onChange={(e) => setBookingForm({...bookingForm, service: e.target.value})}
+                      placeholder="e.g., City Tour, Trekking Guide"
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* Payment PIN */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-red-600">Payment PIN *</label>
+                <Input
+                  type="password"
+                  value={paymentPin}
+                  onChange={(e) => {
+                    setPaymentPin(e.target.value);
+                    if (showPinError) {
+                      setShowPinError(false);
+                      setShowPaymentMessage(false);
+                    }
+                  }}
+                  placeholder="Enter your 4-digit payment PIN"
+                  maxLength={4}
+                  className={showPinError ? 'border-red-500 focus:border-red-500' : ''}
+                />
+                <p className="text-xs text-gray-500">
+                  🔒 Enter your secure payment PIN to complete the transaction
+                </p>
+              </div>
+
+              {/* Payment PIN */}
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-red-600">Payment PIN *</label>
+                <Input
+                  type="password"
+                  value={paymentPin}
+                  onChange={(e) => {
+                    setPaymentPin(e.target.value);
+                    if (showPinError) {
+                      setShowPinError(false);
+                      setShowPaymentMessage(false);
+                    }
+                  }}
+                  placeholder="Enter your 4-digit payment PIN"
+                  maxLength={4}
+                  className={showPinError ? 'border-red-500 focus:border-red-500' : ''}
+                />
+                <p className="text-xs text-gray-500">
+                  🔒 Enter your secure payment PIN to complete the transaction
+                </p>
+              </div>
+
+              {/* Wallet Balance Display */}
+              <div className="p-3 bg-gray-50 rounded-lg border">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Available Wallet Balance:</span>
+                  <span className="text-lg font-bold text-green-600">
+                    ₹{walletBalance.total.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter className="flex gap-3">
+              <Button variant="outline" onClick={() => {
+                setIsAddBookingModalOpen(false);
+                resetBookingForm();
+              }}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={addBooking}
+                disabled={!bookingForm.name || !bookingForm.location || !bookingForm.price || !paymentPin}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <Wallet className="w-4 h-4 mr-2" />
+                {paymentPin ? 'Pay & Book Now' : 'Enter PIN to Pay'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Review Modal */}
         <Dialog open={isReviewModalOpen} onOpenChange={setIsReviewModalOpen}>
