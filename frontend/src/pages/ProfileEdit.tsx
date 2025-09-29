@@ -139,19 +139,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ username, email }) => {
   };
 
   const goBack = () => {
-    switch (currentUser?.role) {
-      case 'tourist':
-        navigate('/TouristDashboard/dashboard'); // Updated to match your routing
-        break;
-      case 'guide':
-        navigate('/guide-dashboard');
-        break;
-      case 'admin':
-        navigate('/admin-dashboard');
-        break;
-      default:
-        navigate('/');
-    }
+    navigate('/');
   };
 
   if (!currentUser) {
@@ -178,7 +166,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ username, email }) => {
             className="mb-4"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
+            Back to Home
           </Button>
           <div className="flex items-center justify-between">
             <div>

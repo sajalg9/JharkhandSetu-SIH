@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, CheckCircle, XCircle, Lock, Shield } from 'lucide-react';
+import { Eye, EyeOff, CheckCircle, XCircle, Lock, Shield, ArrowLeft, Home } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface FormData {
   newPassword: string;
@@ -242,15 +243,28 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-8 px-4">
+    <div className="min-h-screen bg-transparent py-4 px-4">
       <div className="max-w-4xl mx-auto">
+        {/* Breadcrumb Navigation */}
+        <div className="flex items-center space-x-2 mb-6 text-sm text-gray-600">
+          <Link 
+            to="/TouristDashboard" 
+            className="flex items-center hover:text-blue-600 transition-colors"
+          >
+            <Home className="h-4 w-4 mr-1" />
+            Dashboard
+          </Link>
+          <span className="text-gray-400">/</span>
+          <span className="text-gray-800 font-medium">Settings</span>
+        </div>
+
         {/* Header Section */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-6 shadow-lg">
-            <Shield className="h-10 w-10 text-white" />
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-4 shadow-lg">
+            <Shield className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Account Security</h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <h1 className="text-3xl font-bold text-gray-800 mb-3">Account Security</h1>
+          <p className="text-base text-gray-600 max-w-2xl mx-auto">
             Keep your account secure by updating your password regularly. Choose a strong password that you haven't used elsewhere.
           </p>
         </div>
@@ -469,6 +483,16 @@ const Settings = () => {
         </div>
 
         
+        {/* Back to Dashboard Button */}
+        <div className="text-center mt-8">
+          <Link 
+            to="/TouristDashboard"
+            className="inline-flex items-center px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition-colors duration-200"
+          >
+            <ArrowLeft className="h-5 w-5 mr-2" />
+            Back to Dashboard
+          </Link>
+        </div>
       </div>
     </div>
   );

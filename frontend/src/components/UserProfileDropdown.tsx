@@ -76,11 +76,11 @@ export default function UserProfileDropdown() {
   const getDashboardRoute = () => {
     switch (currentUser?.role) {
       case 'guide':
-        return '/guide-dashboard';
+        return '/GuideDashboard';
       case 'admin':
         return '/admin-dashboard';
       default:
-        return '/tourist-dashboard';
+        return '/TouristDashboard';
     }
   };
 
@@ -198,7 +198,7 @@ export default function UserProfileDropdown() {
            
 
             <Link
-              to="/bookings"
+              to="/TouristDashboard/bookings"
               onClick={() => setIsOpen(false)}
               className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200"
             >

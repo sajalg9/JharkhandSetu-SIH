@@ -19,6 +19,7 @@ import TouristDashboard from "./pages/TouristDashboard/TouristDashboard";
 import GuideDashboard from "./pages/GuideDashboard/GuideDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProfileEdit from "./pages/ProfileEdit";
+import AccountSettings from "./pages/Settings";
 import ARExperience from "./pages/ARExperience";
 
 const queryClient = new QueryClient();
@@ -122,6 +123,15 @@ const AppRoutes = () => {
         path="/profile/edit" 
         element={
           <ProfileEdit 
+            username={currentUser?.username}
+            email={currentUser?.email}
+          />
+        } 
+      />
+      <Route 
+        path="/settings" 
+        element={
+          <AccountSettings 
             username={currentUser?.username}
             email={currentUser?.email}
           />
