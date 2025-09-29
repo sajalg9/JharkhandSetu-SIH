@@ -100,8 +100,8 @@
           {/* Main Content Area */}
           <div className="bg-gradient-to-r from-gray-100 to-gray-300 w-full min-h-screen">
             {/* Dashboard Routes */}
-            <div className="p-6">
-              <div className="max-w-7xl mx-auto">
+            <div className="pl-6 pr-4 py-6">
+              <div className="w-full">
                 {/* Welcome Message */}
                 <div className="mb-6 bg-white rounded-lg shadow-md p-6">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">
